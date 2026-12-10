@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeuroPulse Guard — Dual-Wearable Health Platform</title>
+<style>
+  :root {
+    --bg: #070d19;
+    --surface: #10192c;
+    --surface-2: #17233b;
+    --border: rgba(56, 189, 248, 0.2);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top right, #112240 0%, var(--bg) 55%);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 40px;
+  }
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(7, 13, 25, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .brand { font-weight: 800; font-size: 1.05rem; color: var(--cyan); cursor: pointer; }
+  .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-btn {
+    background: transparent; color: var(--muted); border: 1px solid transparent;
+    padding: 6px 12px; border-radius: 99px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+  }
+  .nav-btn.active { background: rgba(56, 189, 248, 0.16); color: var(--cyan); border-color: var(--border); }
+
+  .page { display: none; max-width: 780px; margin: 0 auto; padding: 18px; }
+  .page.active { display: block; }
+
+  .hero {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(16, 25, 44, 0.92));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+  .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
+  .pill { background: rgba(56, 189, 248, 0.15); color: var(--cyan); padding: 4px 12px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; }
+  h1 { font-size: 1.45rem; font-weight: 800; margin-bottom: 6px; }
+  h2 { font-size: 1.25rem; font-weight: 800; margin-bottom: 12px; color: var(--cyan); }
+  p { color: var(--muted); font-size: 0.9rem; }
+
+  .btn-group { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  button.action {
+    border: none; border-radius: 12px; padding: 12px 16px;
+    font-weight: 700; font-size: 0.9rem; cursor: pointer; flex: 1; min-width: 150px;
+  }
+  .btn-primary { background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; }
+  .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: var(--red); color: #fff; }
+
+  .sim-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .sim-btn { background: rgba(255,255,255,0.06); color: var(--muted); font-size: 0.76rem; padding: 7px 11px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; font-weight: 600; }
+  .sim-btn:hover { border-color: var(--cyan); color: var(--text); }
+  .sim-btn.danger:hover { border-color: var(--red); color: #fca5a5; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .status-card { border-left: 5px solid #64748b; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .status-card.active { border-left-color: var(--green); }
+  .status-card.sleep { border-left-color: var(--amber); }
+  .status-card.alert { border-left-color: var(--red); background: #2d1118; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .lbl { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+  .val { font-size: 2.1rem; font-weight: 800; color: var(--cyan); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .unit { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+  canvas#ecgCanvas { width: 100%; height: 75px; display: block; margin-top: 8px; border-radius: 8px; background: #09101d; }
+
+  .hw-visual { background: radial-gradient(circle, #182848 0%, #0b1324 100%); border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 12px; border: 1px solid rgba(56, 189, 248, 0.14); }
+  .bullet { font-size: 0.86rem; color: var(--muted); margin-top: 6px; padding-left: 12px; border-left: 2px solid rgba(56, 189, 248, 0.35); }
+
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  input {
+    width: 100%; background: #09101d; border: 1px solid var(--border);
+    color: var(--text); padding: 11px 12px; border-radius: 10px; font-size: 0.9rem;
+  }
+
+  .log { max-height: 130px; overflow-y: auto; font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+  .log div { padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .red { color: #fca5a5; font-weight: 700; }
+  footer { text-align: center; font-size: 0.75rem; color: #64748b; margin-top: 24px; padding: 0 16px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand" onclick="goPage('dashboard')">⚡ NeuroPulse Guard</div>
+  <div class="nav-links">
+    <button class="nav-btn active" id="nav-dashboard" onclick="goPage('dashboard')">Dashboard</button>
+    <button class="nav-btn" id="nav-how" onclick="goPage('how')">How It Works</button>
+    <button class="nav-btn" id="nav-about" onclick="goPage('about')">About &amp; Contact</button>
+    <button class="nav-btn" id="nav-account" onclick="goPage('account')">👤 Account</button>
+  </div>
+</nav>
+
+<!-- PAGE 1: MAIN DASHBOARD -->
+<div id="page-dashboard" class="page active">
+  <section class="hero">
+    <div class="hero-top">
+      <span class="pill" id="badge">Standby Mode</span>
+      <small id="userGreeting" style="color:var(--cyan);font-weight:700;">Guest User</small>
+      <small id="clk" style="color:var(--muted);">--:--:--</small>
+    </div>
+    <h1>Live Dual-Wearable Health Monitor</h1>
+    <p>Connect your ESP32 Wristband via Bluetooth or run an interactive simulation to see how the Wristband and Smart Spectacles protect against cardiac and stroke emergencies.</p>
+
+    <div class="btn-group">
+      <button class="action btn-primary" onclick="connectBLE()">🔗 Connect Wristband</button>
+      <button class="action btn-secondary" id="demoBtn" onclick="toggleDemo()">▶ Start Auto Demo</button>
+    </div>
+
+    <div class="sim-bar">
+      <span style="font-size:0.75rem;color:var(--muted);align-self:center;">Quick Test:</span>
+      <button class="sim-btn" onclick="triggerManual('1,74,1240')">Daytime Active</button>
+      <button class="sim-btn" onclick="triggerManual('3,60,1240')">Sleep Mode</button>
+      <button class="sim-btn danger" onclick="triggerManual('2,152,1240')">Cardiac Spike</button>
+      <button class="sim-btn danger" onclick="triggerManual('4,88,1240')">Stroke / Fall</button>
+    </div>
+  </section>
+
+  <div class="card status-card" id="banner">
+    <div>
+      <div class="lbl">Active Protection State</div>
+      <div id="stTxt" style="font-size:1.05rem;font-weight:800;margin-top:3px;">Disconnected — Tap Connect or Demo</div>
+    </div>
+    <button class="action btn-danger" style="flex:0;min-width:95px;padding:10px;" onclick="triggerSOS()">🚨 SOS</button>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="lbl">Heart Rate</div>
+      <div class="val"><span id="bpm">--</span> <span class="unit">BPM</span></div>
+    </div>
+    <div class="card">
+      <div class="lbl">Steps Today</div>
+      <div class="val" id="stp">0</div>
+    </div>
+    <div class="card">
+      <div class="lbl">Spectacles</div>
+      <div class="val" id="specState" style="font-size:1.3rem;padding-top:8px;">SLEEP</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="lbl">Live Optical Pulse Waveform (PPG)</div>
+    <canvas id="ecgCanvas" width="600" height="75"></canvas>
+  </div>
+
+  <div class="card">
+    <div class="lbl">Real-Time Event Log</div>
+    <div class="log" id="log"><div>Ready. Navigate tabs above to explore How It Works, About, or Account setup.</div></div>
+  </div>
+
+  <div class="btn-group">
+    <button class="action btn-secondary" onclick="goPage('how')">Explore How It Works →</button>
+    <button class="action btn-secondary" onclick="goPage('account')">Create Patient Account →</button>
+  </div>
+</div>
+
+<!-- PAGE 2: HOW IT WORKS -->
+<div id="page-how" class="page">
+  <h2>🔬 How Our Dual-Wearable Works</h2>
+  <p style="margin-bottom:16px;">Splitting sensors across the wrist and head solves battery drain, reduces frame weight, and eliminates false alarms.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="hw-visual">
+        <svg width="200" height="95" viewBox="0 0 200 95" fill="none">
+          <rect x="25" y="36" width="150" height="23" rx="11" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+          <rect x="68" y="20" width="64" height="55" rx="13" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+          <path d="M78 48 H88 L93 34 L100 60 L106 42 L111 48 H122" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="100" y="13" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="sans-serif">WRISTBAND HUB</text>
+        </svg>
+      </div>
+      <h3 style="color:var(--cyan);margin-bottom:6px;">1. Primary Wristband Hub</h3>
+      <div class="bullet"><strong>Wake-on-Pulse:</strong> Optical MAX30102 detects skin contact and broadcasts a low-power BLE signal to wake the spectacles.</div>
+      <div class="bullet"><strong>Vitals &amp; Arm Drop:</strong> Monitors heart rate, SpO2, steps, and sudden unilateral arm weakness via MPU6050.</div>
+      <div class="bullet"><strong>Solo Sleep Guard:</strong> Continues nocturnal monitoring on its own when glasses are removed at night.</div>
+    </div>
+
+    <div class="card">
+      <div class="hw-visual">
+        <svg width="200" height="95" viewBox="0 0 200 95" fill="none">
+          <rect x="24" y="32" width="62" height="36" rx="11" fill="#0f172a" stroke="#818cf8" stroke-width="2.5"/>
+          <rect x="114" y="32" width="62" height="36" rx="11" fill="#0f172a" stroke="#818cf8" stroke-width="2.5"/>
+          <path d="M86 46 Q100 38 114 46" stroke="#818cf8" stroke-width="2.5" fill="none"/>
+          <circle cx="180" cy="40" r="4" fill="#38bdf8"/>
+          <text x="100" y="13" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="sans-serif">SMART SPECTACLES</text>
+        </svg>
+      </div>
+      <h3 style="color:var(--cyan);margin-bottom:6px;">2. Smart Spectacle Node</h3>
+      <div class="bullet"><strong>Zero-Drain Deep Sleep:</strong> Stays off until woken by the wristband's RF beacon, saving ~80% battery.</div>
+      <div class="bullet"><strong>Head &amp; Speech Screening:</strong> Detects sudden head-tilt collapse and vocal slurring (dysarthria) via Edge AI.</div>
+      <div class="bullet"><strong>Day/Night Alert Handoff:</strong> Silent temple vibration by day; loud nightstand alarm by night.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--cyan);margin-bottom:8px;">3. Step-by-Step Signal Flow</h3>
+    <div class="bullet"><strong>Step 1 (Wear Band):</strong> Wristband detects pulse and transmits a harmless 2.4 GHz BLE RF beacon.</div>
+    <div class="bullet"><strong>Step 2 (Glasses Wake):</strong> Spectacles exit deep sleep and begin head-motion &amp; speech monitoring.</div>
+    <div class="bullet"><strong>Step 3 (Cross-Verification):</strong> Abnormal wrist pulse + head collapse or slurred speech triggers immediate SOS alert to the web app and caregiver.</div>
+    <div class="btn-group">
+      <button class="action btn-primary" onclick="goPage('dashboard')">← Back to Live Monitor</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 3: ABOUT & CONTACT -->
+<div id="page-about" class="page">
+  <h2>🛡️ About NeuroPulse &amp; Contact</h2>
+  <div class="card">
+    <h3 style="color:var(--cyan);margin-bottom:6px;">Our Mission</h3>
+    <p>Every minute counts during a stroke or cardiac event. NeuroPulse Guard was engineered to provide continuous, lightweight early-warning screening for high-risk individuals and elderly family members using affordable ESP32 microcontrollers and dual-point sensor fusion.</p>
+    <div class="bullet"><strong>Stroke (FAST Criteria):</strong> Arm drop + head collapse + slurred speech biomarkers.</div>
+    <div class="bullet"><strong>Arrhythmias &amp; Cardiac Spikes:</strong> Real-time optical pulse anomaly alerts.</div>
+    <div class="bullet"><strong>Nocturnal Sleep Apnea:</strong> Overnight SpO2 drop and breathing-pause screening.</div>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--cyan);margin-bottom:8px;">Project Team &amp; Support</h3>
+    <p><strong>Location:</strong> New Delhi, India</p>
+    <p style="margin-top:6px;"><strong>Email:</strong> <a href="mailto:team.neuropulse@example.com" style="color:var(--cyan);">team.neuropulse@example.com</a></p>
+    <p style="margin-top:6px;"><strong>Demo Helpline:</strong> <a href="tel:+911123456789" style="color:var(--cyan);">+91 11 2345 6789</a></p>
+    <div class="btn-group">
+      <button class="action btn-primary" onclick="goPage('dashboard')">← Back to Live Monitor</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 4: ACCOUNT / LOGIN -->
+<div id="page-account" class="page">
+  <h2>👤 Patient &amp; Caregiver Account</h2>
+
+  <div id="authForms" class="grid-2">
+    <div class="card">
+      <h3 style="color:var(--cyan);margin-bottom:10px;">Create New Account</h3>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="regName" placeholder="e.g., Aarav Sharma">
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="regEmail" placeholder="aarav@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="regPass" placeholder="Create password">
+      </div>
+      <div class="form-group">
+        <label>Emergency Caregiver Phone (for SOS)</label>
+        <input type="tel" id="regCaregiver" placeholder="+91 98765 43210">
+      </div>
+      <button class="action btn-primary" style="width:100%;" onclick="registerUser()">Create Account</button>
+    </div>
+
+    <div class="card">
+      <h3 style="color:var(--cyan);margin-bottom:10px;">Log In to Existing Account</h3>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="aarav@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="Enter password">
+      </div>
+      <button class="action btn-secondary" style="width:100%;" onclick="loginUser()">Log In</button>
+      <p id="authMsg" style="margin-top:10px;font-size:0.82rem;color:var(--amber);"></p>
+    </div>
+  </div>
+
+  <div id="profileView" class="card" style="display:none;">
+    <h3 style="color:var(--green);margin-bottom:8px;">✓ Active Health Profile</h3>
+    <p><strong>Patient Name:</strong> <span id="profName"></span></p>
+    <p style="margin-top:4px;"><strong>Email:</strong> <span id="profEmail"></span></p>
+    <p style="margin-top:4px;"><strong>Emergency SOS Contact:</strong> <span id="profCaregiver" style="color:var(--cyan);"></span></p>
+    <div class="btn-group">
+      <button class="action btn-primary" onclick="goPage('dashboard')">Go to Live Monitor</button>
+      <button class="action btn-danger" onclick="logoutUser()">Log Out</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  NeuroPulse Guard • ESP32 Dual-Wearable Health Prototype • This is for informational purposes only. For medical advice or diagnosis, consult a professional.
+</footer>
+
+<script>
+var SVC = "4fafc201-1fb5-459e-8fcc-c5c9c331914b";
+var CHR = "beb5483e-36e1-4688-b7f5-ea07361b26a8";
+var timer = null, lastSt = "", steps = 1240, tick = 0, currentBPM = 0;
+
+function goPage(pageId) {
+  var pages = document.querySelectorAll(".page");
+  var btns = document.querySelectorAll(".nav-btn");
+  for (var i = 0; i < pages.length; i++) pages[i].classList.remove("active");
+  for (var j = 0; j < btns.length; j++) btns[j].classList.remove("active");
+
+  document.getElementById("page-" + pageId).classList.add("active");
+  document.getElementById("nav-" + pageId).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+setInterval(function() {
+  document.getElementById("clk").innerText = new Date().toTimeString().split(" ")[0];
+}, 1000);
+
+function refreshAuthUI() {
+  var activeUser = JSON.parse(localStorage.getItem("np_current_user") || "null");
+  if (activeUser) {
+    document.getElementById("userGreeting").innerText = "Hi, " + activeUser.name;
+    document.getElementById("authForms").style.display = "none";
+    document.getElementById("profileView").style.display = "block";
+    document.getElementById("profName").innerText = activeUser.name;
+    document.getElementById("profEmail").innerText = activeUser.email;
+    document.getElementById("profCaregiver").innerText = activeUser.caregiver || "Not set";
+  } else {
+    document.getElementById("userGreeting").innerText = "Guest User";
+    document.getElementById("authForms").style.display = "grid";
+    document.getElementById("profileView").style.display = "none";
+  }
+}
+
+function registerUser() {
+  var name = document.getElementById("regName").value.trim();
+  var email = document.getElementById("regEmail").value.trim().toLowerCase();
+  var pass = document.getElementById("regPass").value;
+  var caregiver = document.getElementById("regCaregiver").value.trim();
+
+  if (!name || !email || !pass) {
+    document.getElementById("authMsg").innerText = "Please fill in Name, Email, and Password.";
+    return;
+  }
+  var users = JSON.parse(localStorage.getItem("np_users") || "{}");
+  users[email] = { name: name, email: email, pass: pass, caregiver: caregiver };
+  localStorage.setItem("np_users", JSON.stringify(users));
+  localStorage.setItem("np_current_user", JSON.stringify(users[email]));
+  refreshAuthUI();
+  logMsg("Account created & logged in as " + name);
+}
+
+function loginUser() {
+  var email = document.getElementById("loginEmail").value.trim().toLowerCase();
+  var pass = document.getElementById("loginPass").value;
+  var users = JSON.parse(localStorage.getItem("np_users") || "{}");
+
+  if (users[email] && users[email].pass === pass) {
+    localStorage.setItem("np_current_user", JSON.stringify(users[email]));
+    document.getElementById("authMsg").innerText = "";
+    refreshAuthUI();
+    logMsg("Welcome back, " + users[email].name + "!");
+  } else {
+    document.getElementById("authMsg").innerText = "Invalid email or password.";
+  }
+}
+
+function logoutUser() {
+  localStorage.removeItem("np_current_user");
+  refreshAuthUI();
+  logMsg("Logged out.");
+}
+
+function triggerSOS() {
+  var activeUser = JSON.parse(localStorage.getItem("np_current_user") || "null");
+  var target = (activeUser && activeUser.caregiver) ? activeUser.caregiver : "Emergency Helpline (112)";
+  logMsg("🚨 SOS ALERT SENT to " + target + "!", true);
+  alert("🚨 EMERGENCY SOS TRIGGERED!\n\nAlerting: " + target + "\nLive Heart Rate: " + document.getElementById("bpm").innerText + " BPM");
+}
+
+function logMsg(t, isAlert) {
+  var d = document.createElement("div");
+  if (isAlert) d.className = "red";
+  d.innerText = "[" + new Date().toTimeString().split(" ")[0] + "] " + t;
+  document.getElementById("log").prepend(d);
+}
+
+function render(raw) {
+  var p = raw.trim().split(",");
+  if (p.length < 3) return;
+  currentBPM = parseInt(p[1]) || 0;
+  document.getElementById("bpm").innerText = p[1];
+  document.getElementById("stp").innerText = p[2];
+
+  var b = document.getElementById("banner");
+  var st = document.getElementById("stTxt");
+  var bg = document.getElementById("badge");
+  var sp = document.getElementById("specState");
+  b.className = "card status-card";
+
+  if (p[0] === "1") {
+    b.classList.add("active"); st.innerText = "Daytime Dual-Guard Active"; bg.innerText = "Band + Glasses ON";
+    sp.innerText = "ACTIVE"; sp.style.color = "#10b981";
+    if (lastSt !== "1") logMsg("Pulse detected — RF wake signal activated spectacles.");
+  } else if (p[0] === "3") {
+    b.classList.add("sleep"); st.innerText = "Nighttime Sleep Guard (Band Solo)"; bg.innerText = "Sleep Mode";
+    sp.innerText = "BEDSIDE"; sp.style.color = "#f59e0b";
+    if (lastSt !== "3") logMsg("Spectacles removed — Switched to Solo Sleep Monitoring.");
+  } else if (p[0] === "2") {
+    b.classList.add("alert"); st.innerText = "CRITICAL: Abnormal Heart Rate Spike!"; bg.innerText = "EMERGENCY";
+    sp.innerText = "ALARMING"; sp.style.color = "#ef4444";
+    if (lastSt !== "2") logMsg("ALERT: Abnormal pulse (" + p[1] + " BPM)!", true);
+  } else if (p[0] === "4") {
+    b.classList.add("alert"); st.innerText = "CRITICAL: Sudden Collapse / Stroke Risk!"; bg.innerText = "EMERGENCY";
+    sp.innerText = "ALARMING"; sp.style.color = "#ef4444";
+    if (lastSt !== "4") logMsg("ALERT: Sudden head/arm drop detected!", true);
+  } else {
+    st.innerText = "Band Off Wrist (Power Save)"; bg.innerText = "Standby";
+    sp.innerText = "SLEEP"; sp.style.color = "#94a3b8";
+  }
+  lastSt = p[0];
+}
+
+function triggerManual(payload) {
+  if (timer) { clearInterval(timer); timer = null; document.getElementById("demoBtn").innerText = "▶ Start Auto Demo"; }
+  render(payload);
+}
+
+function toggleDemo() {
+  var btn = document.getElementById("demoBtn");
+  if (timer) {
+    clearInterval(timer); timer = null; btn.innerText = "▶ Start Auto Demo";
+    logMsg("Auto Demo stopped."); return;
+  }
+  btn.innerText = "⏹ Stop Auto Demo";
+  lastSt = ""; tick = 0;
+  logMsg("Auto Demo started...");
+  var run = function() {
+    tick++; steps += 2;
+    if (tick <= 3) render("1," + (72 + tick) + "," + steps);
+    else if (tick <= 6) render("3," + (59 + tick) + "," + steps);
+    else if (tick <= 8) render("2,150," + steps);
+    else if (tick <= 10) render("4,92," + steps);
+    else tick = 0;
+  };
+  run();
+  timer = setInterval(run, 2200);
+}
+
+async function connectBLE() {
+  if (timer) toggleDemo();
+  if (!navigator.bluetooth) {
+    alert("Web Bluetooth requires Google Chrome on Android or Desktop over HTTPS.");
+    return;
+  }
+  try {
+    logMsg("Scanning for HealthBand_ESP32...");
+    var dev = await navigator.bluetooth.requestDevice({ filters: [{ name: "HealthBand_ESP32" }], optionalServices: [SVC] });
+    var srv = await dev.gatt.connect();
+    var svc = await srv.getPrimaryService(SVC);
+    var ch = await svc.getCharacteristic(CHR);
+    await ch.startNotifications();
+    logMsg("Connected to HealthBand_ESP32!");
+    ch.addEventListener("characteristicvaluechanged", function(e) {
+      render(new TextDecoder().decode(e.target.value));
+    });
+  } catch (err) {
+    logMsg("BLE Error: " + err.message, true);
+  }
+}
+
+var canvas = document.getElementById("ecgCanvas");
+var ctx = canvas.getContext("2d");
+var xPos = 0, lastY = 40;
+setInterval(function() {
+  ctx.fillStyle = "rgba(9, 16, 29, 0.14)";
+  ctx.fillRect(xPos, 0, 12, canvas.height);
+
+  var y = 40;
+  if (currentBPM > 0) {
+    var phase = (xPos % 60);
+    if (phase === 15) y = 12;
+    else if (phase === 18) y = 65;
+    else if (phase === 22) y = 28;
+    else y = 40 + Math.sin(xPos * 0.1) * 2;
+  }
+
+  ctx.strokeStyle = currentBPM > 130 ? "#ef4444" : "#10b981";
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(xPos, lastY);
+  ctx.lineTo(xPos + 3, y);
+  ctx.stroke();
+
+  lastY = y;
+  xPos += 3;
+  if (xPos > canvas.width) { xPos = 0; lastY = 40; }
+}, 30);
+
+refreshAuthUI();
+</script>
+</body>
+</html>
