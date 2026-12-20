@@ -2,322 +2,700 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HealthGuard v3 — Dual-Wearable Health Platform</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HealthGuard v3 — Dual-Wearable Stroke & Cardiac Shield</title>
 <style>
-  :root { --bg:#070d19; --card:#10192c; --card2:#17233b; --bdr:rgba(56,189,248,.22); --txt:#f8fafc; --mut:#94a3b8; --cyn:#38bdf8; --grn:#10b981; --amb:#f59e0b; --red:#ef4444; }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  body { font-family:system-ui,-apple-system,sans-serif; background:radial-gradient(circle at top right,#112240,var(--bg) 60%); color:var(--txt); line-height:1.5; padding-bottom:40px; }
-  nav { position:sticky; top:0; z-index:50; background:rgba(7,13,25,.94); backdrop-filter:blur(10px); border-bottom:1px solid var(--bdr); padding:10px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
-  .brand { font-weight:800; color:var(--cyn); cursor:pointer; font-size:1.05rem; }
-  .nav-right { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-  .nav-btn { background:transparent; color:var(--mut); border:1px solid transparent; padding:6px 11px; border-radius:99px; font-size:.78rem; font-weight:700; cursor:pointer; }
-  .nav-btn.active { background:rgba(56,189,248,.16); color:var(--cyn); border-color:var(--bdr); }
-  select.lang-sel { background:var(--card2); color:var(--cyn); border:1px solid var(--bdr); border-radius:99px; padding:5px 10px; font-size:.76rem; font-weight:700; cursor:pointer; }
-  .page { display:none; max-width:780px; margin:0 auto; padding:18px; }
-  .page.active { display:block; }
-  .hero { background:linear-gradient(135deg,rgba(37,99,235,.18),rgba(16,25,44,.95)); border:1px solid var(--bdr); border-radius:18px; padding:20px; margin-bottom:16px; }
-  .top-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap; }
-  .pill { background:rgba(56,189,248,.15); color:var(--cyn); padding:4px 12px; border-radius:99px; font-size:.74rem; font-weight:700; }
-  h1 { font-size:1.38rem; margin-bottom:6px; }
-  h2 { font-size:1.18rem; color:var(--cyn); margin-bottom:12px; }
-  p { color:var(--mut); font-size:.88rem; }
-  .btn-row { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
-  .act { border:none; border-radius:12px; padding:11px 15px; font-weight:700; font-size:.88rem; cursor:pointer; flex:1; min-width:135px; }
-  .primary { background:linear-gradient(135deg,#2563eb,#0284c7); color:#fff; }
-  .secondary { background:var(--card2); color:var(--txt); border:1px solid var(--bdr); }
-  .danger { background:var(--red); color:#fff; }
-  .sim-bar { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; padding-top:12px; border-top:1px solid rgba(255,255,255,.08); }
-  .sim { background:rgba(255,255,255,.06); color:var(--mut); font-size:.74rem; padding:6px 10px; border-radius:8px; border:1px solid transparent; cursor:pointer; font-weight:600; }
-  .sim:hover { border-color:var(--cyn); color:var(--txt); }
-  .card { background:var(--card); border:1px solid var(--bdr); border-radius:16px; padding:16px; margin-bottom:14px; }
-  .status { border-left:5px solid #64748b; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
-  .status.active { border-left-color:var(--grn); }
-  .status.sleep { border-left-color:var(--amb); }
-  .status.alert { border-left-color:var(--red); background:#2d1118; }
-  .g4 { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:12px; margin-bottom:14px; }
-  .g2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; }
-  .lbl { font-size:.7rem; text-transform:uppercase; letter-spacing:.05em; color:var(--mut); font-weight:700; }
-  .val { font-size:1.85rem; font-weight:800; color:var(--cyn); margin-top:4px; }
-  canvas { width:100%; height:72px; display:block; margin-top:8px; border-radius:8px; background:#09101d; }
-  .vis { background:#0b1324; border-radius:12px; padding:12px; text-align:center; margin-bottom:10px; border:1px solid rgba(56,189,248,.14); }
-  .pt { font-size:.85rem; color:var(--mut); margin-top:6px; padding-left:10px; border-left:2px solid rgba(56,189,248,.35); }
-  .fg { margin-bottom:11px; }
-  .fg label { display:block; font-size:.78rem; color:var(--mut); margin-bottom:4px; font-weight:600; }
-  input, select.form-sel { width:100%; background:#09101d; border:1px solid var(--bdr); color:var(--txt); padding:10px 12px; border-radius:10px; font-size:.88rem; }
-  .log { max-height:130px; overflow-y:auto; font-size:.78rem; color:var(--mut); margin-top:8px; }
-  .log div { padding:5px 0; border-bottom:1px solid rgba(255,255,255,.06); }
-  .red { color:#fca5a5; font-weight:700; }
-  .gps-box { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#09101d; padding:10px 12px; border-radius:10px; margin-top:8px; font-size:.82rem; }
-  .gps-box a { color:var(--cyn); font-weight:700; text-decoration:none; }
+:root{--bg:#070d19;--card:#10192c;--cyan:#38bdf8;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--text:#e2e8f0;--muted:#94a3b8;--line:rgba(56,189,248,.18)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);background-image:radial-gradient(circle at 15% 0%,rgba(56,189,248,.12),transparent 40%),radial-gradient(circle at 90% 20%,rgba(16,185,129,.08),transparent 40%);background-attachment:fixed;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari","Noto Sans Gurmukhi","Noto Sans Bengali",sans-serif;min-height:100vh;line-height:1.5}
+nav{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;padding:12px 20px;background:rgba(7,13,25,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:1.25rem;color:var(--cyan);letter-spacing:.5px;white-space:nowrap}
+.navbtns,.langs{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:rgba(56,189,248,.08);color:var(--text);padding:8px 14px;border-radius:10px;transition:background .2s,border-color .2s,transform .1s}
+button:hover{background:rgba(56,189,248,.2);border-color:var(--cyan)}
+button:active{transform:scale(.97)}
+button.active{background:var(--cyan);color:#04111f;font-weight:700;border-color:var(--cyan)}
+.langs button{padding:6px 10px;font-size:.85rem}
+main{max-width:1200px;margin:0 auto;padding:20px}
+.page{display:none;animation:fade .35s}
+.page.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:rgba(16,25,44,.78);border:1px solid var(--line);border-radius:16px;padding:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+h1{font-size:1.6rem;color:var(--cyan);margin-bottom:14px}
+h2{color:var(--cyan);margin-bottom:12px;font-size:1.2rem}
+h3{color:var(--cyan);margin:10px 0 6px;font-size:1.02rem}
+p{margin-bottom:8px}
+.muted{color:var(--muted);font-size:.9rem}
+.hero{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.8rem;font-weight:700;border:1px solid currentColor;color:var(--cyan)}
+.clock{font-family:ui-monospace,Consolas,monospace;font-size:2rem;color:var(--cyan);letter-spacing:2px}
+.btn-green{background:rgba(16,185,129,.15);border-color:var(--green)}
+.btn-green.on{background:var(--green);color:#04111f;font-weight:700}
+.btn-amber{border-color:var(--amber);background:rgba(245,158,11,.12)}
+.btn-red{border-color:var(--red);background:rgba(239,68,68,.15)}
+.btn-cyan.on{background:var(--cyan);color:#04111f;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.status{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin:16px 0;border-width:2px}
+.status .title{font-size:1.35rem;font-weight:800}
+.st-green{border-color:var(--green);color:var(--green);background:rgba(16,185,129,.1)}
+.st-amber{border-color:var(--amber);color:var(--amber);background:rgba(245,158,11,.1)}
+.st-red{border-color:var(--red);color:#fff;animation:flash 1s infinite}
+.st-grey{border-color:#475569;color:var(--muted)}
+@keyframes flash{0%,100%{background:rgba(239,68,68,.15)}50%{background:rgba(239,68,68,.55)}}
+.sos{background:var(--red);color:#fff;border:none;font-size:1.25rem;font-weight:800;padding:14px 28px;border-radius:14px;box-shadow:0 0 22px rgba(239,68,68,.6)}
+.sos:hover{background:#dc2626}
+.metric .val{font-size:2.1rem;font-weight:800;margin-top:4px;transition:color .3s}
+.metric .lbl{color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:1px}
+canvas{width:100%;height:180px;display:block;background:#050a14;border-radius:12px;border:1px solid var(--line)}
+.log{height:230px;overflow-y:auto;font-family:ui-monospace,Consolas,monospace;font-size:.82rem;background:#050a14;border-radius:12px;padding:10px;border:1px solid var(--line)}
+.log div{padding:3px 0;border-bottom:1px dashed rgba(148,163,184,.12)}
+.log .crit{color:var(--red);font-weight:700}
+.log .ok{color:var(--green)}
+.log .warn{color:var(--amber)}
+a{color:var(--cyan)}
+ul{padding-left:20px}
+li{margin:4px 0}
+input,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0a1324;color:var(--text);font:inherit;margin:4px 0 12px}
+input:focus,select:focus{outline:none;border-color:var(--cyan)}
+label{font-size:.85rem;color:var(--muted)}
+.chip{display:inline-block;background:rgba(56,189,248,.1);border:1px solid var(--line);border-radius:8px;padding:2px 8px;margin:2px;font-size:.8rem}
+.mt{margin-top:16px}
+.icon{font-size:2.4rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td,th{padding:7px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--cyan)}
+.msg{min-height:1.2em;font-size:.9rem;margin-top:6px}
+.msg.err{color:var(--red)}.msg.ok{color:var(--green)}
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:24px}
+@media(max-width:600px){.clock{font-size:1.5rem}.metric .val{font-size:1.7rem}nav{padding:10px}}
 </style>
 </head>
 <body>
 
 <nav>
-  <div class="brand" onclick="go('dash')">⚡ HealthGuard v3</div>
-  <div class="nav-right">
-    <button class="nav-btn active" id="n-dash" onclick="go('dash')" data-k="navDash">Dashboard</button>
-    <button class="nav-btn" id="n-how" onclick="go('how')" data-k="navHow">How It Works</button>
-    <button class="nav-btn" id="n-about" onclick="go('about')" data-k="navAbout">About</button>
-    <button class="nav-btn" id="n-acc" onclick="go('acc')" data-k="navAcc">👤 Account</button>
-    <select class="lang-sel" id="langSel" onchange="setLang(this.value)">
-      <option value="en">EN</option>
-      <option value="hi">हिंदी</option>
-      <option value="pa">ਪੰਜਾਬੀ</option>
-      <option value="bn">বাংলা</option>
-    </select>
-  </div>
+<div class="brand">⚡ HealthGuard v3</div>
+<div class="navbtns">
+<button data-page="dash" data-k="nav_dash" class="active">Dashboard</button>
+<button data-page="how" data-k="nav_how">How It Works</button>
+<button data-page="about" data-k="nav_about">About & Contact</button>
+<button data-page="acct" data-k="nav_acct">Account</button>
+</div>
+<div class="langs">
+<button data-lang="en">EN</button>
+<button data-lang="hi">हिंदी</button>
+<button data-lang="pa">ਪੰਜਾਬੀ</button>
+<button data-lang="bn">বাংলা</button>
+</div>
 </nav>
 
-<div id="p-dash" class="page active">
-  <div class="hero">
-    <div class="top-row">
-      <span class="pill" id="badge">Standby Mode</span>
-      <small id="greet" style="color:var(--cyn);font-weight:700;">Guest Mode</small>
-      <small id="clk" style="color:var(--mut);">--:--:--</small>
-    </div>
-    <h1 data-k="heroTitle">Dual-Wearable Stroke &amp; Cardiac Shield</h1>
-    <p data-k="heroSub">ESP32 Wristband (with Active Buzzer) + Smart Spectacles with wake-on-pulse RF trigger, GPS tracking, and Guardian SOS alerts.</p>
-    <div class="btn-row">
-      <button class="act primary" onclick="ble()" data-k="btnBle">🔗 Connect Wristband</button>
-      <button class="act secondary" id="demoBtn" onclick="demo()" data-k="btnDemo">▶ Start Auto Demo</button>
-    </div>
-    <div class="sim-bar">
-      <span style="font-size:.74rem;color:var(--mut);align-self:center;">Test:</span>
-      <button class="sim" onclick="man('1,74,1240')">Daytime Active</button>
-      <button class="sim" onclick="man('3,60,1240')">Sleep Mode</button>
-      <button class="sim" onclick="man('2,152,1240')">Cardiac Spike</button>
-      <button class="sim" onclick="man('4,88,1240')">Stroke / Fall</button>
-    </div>
-  </div>
-
-  <div class="card status" id="ban">
-    <div>
-      <div class="lbl" data-k="lblState">Protection State</div>
-      <div id="st" style="font-size:1.02rem;font-weight:800;margin-top:3px;">Disconnected — Tap Connect or Demo</div>
-    </div>
-    <button class="act danger" style="flex:0;min-width:95px;padding:10px;" onclick="sos()">🚨 SOS</button>
-  </div>
-
-  <div class="g4">
-    <div class="card"><div class="lbl" data-k="lblHr">Heart Rate</div><div class="val"><span id="bpm">--</span> <small style="font-size:.8rem;color:var(--mut);">BPM</small></div></div>
-    <div class="card"><div class="lbl" data-k="lblStp">Steps Today</div><div class="val" id="stp">0</div></div>
-    <div class="card"><div class="lbl" data-k="lblBuz">Wrist Buzzer</div><div class="val" id="buz" style="font-size:1.15rem;padding-top:8px;">READY</div></div>
-    <div class="card"><div class="lbl" data-k="lblSpc">Spectacles</div><div class="val" id="sp" style="font-size:1.15rem;padding-top:8px;">SLEEP</div></div>
-  </div>
-
-  <div class="card">
-    <div class="lbl" data-k="lblGps">Live GPS Location Tracker</div>
-    <div class="gps-box">
-      <span id="gpsTxt">📍 Location: Waiting for GPS fix...</span>
-      <div>
-        <button class="sim" onclick="getGPS()" style="margin-right:6px;">Refresh GPS</button>
-        <a id="mapLink" href="https://google.com" target="_blank">Open Map ↗</a>
-      </div>
-    </div>
-  </div>
-
-  <div class="card"><div class="lbl" data-k="lblWave">Live Optical Pulse Waveform (PPG)</div><canvas id="cv" width="600" height="72"></canvas></div>
-  <div class="card"><div class="lbl" data-k="lblLog">Screening &amp; Alert Log</div><div class="log" id="log"><div>System initialized.</div></div></div>
+<main>
+<!-- ===================== PAGE 1: DASHBOARD ===================== -->
+<section class="page show" id="page-dash">
+<div class="card hero">
+<div>
+<span class="badge" id="modeBadge">MODE: --</span>
+<div style="margin-top:8px;font-size:1.1rem"><span id="greeting">Hello, Guest</span> 👋</div>
+<div class="clock" id="clock">00:00:00</div>
+</div>
+<div class="row">
+<button class="btn-cyan" id="btnConnect">🔗 Connect Wristband</button>
+<button class="btn-green" id="btnDemo">▶ Start Auto Demo</button>
+</div>
 </div>
 
-<div id="p-how" class="page">
-  <h2>🔬 How Our Dual-Wearable Works</h2>
-  <div class="g2">
-    <div class="card">
-      <div class="vis">
-        <svg width="180" height="80" viewBox="0 0 180 80" fill="none">
-          <rect x="15" y="30" width="150" height="20" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-          <rect x="60" y="15" width="60" height="50" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
-          <path d="M70 40 H80 L85 28 L92 52 L98 35 L103 40 H112" stroke="#10b981" stroke-width="2.2" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <h3 style="color:var(--cyn);">1. Primary Wristband Hub</h3>
-      <div class="pt"><strong>Wake-on-Pulse:</strong> MAX30102 detects pulse and sends a low-energy BLE signal to wake the spectacles.</div>
-      <div class="pt"><strong>Wrist Active Buzzer:</strong> Built-in 3V piezo buzzer alerts the wearer and nearby people immediately on anomalies.</div>
-      <div class="pt"><strong>Solo Sleep Guard:</strong> Monitors heart &amp; oxygen dips overnight when glasses are removed.</div>
-    </div>
-    <div class="card">
-      <div class="vis">
-        <svg width="180" height="80" viewBox="0 0 180 80" fill="none">
-          2. Smart Spectacle Node
-Zero-Drain Sleep: Stays off until woken by the band's RF beacon, saving ~80% battery.
-Head & Speech AI: Detects sudden head collapse and slurred speech biomarkers.
-Day/Night Alerts: Silent temple vibration by day; bedside alarm hub at night.
+<div class="card mt">
+<h2 data-k="quick">Quick-Test Scenarios</h2>
+<div class="row">
+<button class="btn-green" data-payload="1,74,1240" data-k="sc1">☀️ Daytime Active</button>
+<button class="btn-amber" data-payload="3,60,1240" data-k="sc3">🌙 Sleep Mode</button>
+<button class="btn-red" data-payload="2,152,1240" data-k="sc2">💓 Cardiac Spike</button>
+<button class="btn-red" data-payload="4,88,1240" data-k="sc4">🧠 Stroke / Fall</button>
+</div>
+</div>
 
+<div class="card status st-grey" id="statusCard">
+<div>
+<div class="muted" data-k="prot">Protection Status</div>
+<div class="title" id="statusText">Waiting for data…</div>
+</div>
+<button class="sos" id="btnSOS" data-k="sos">🚨 SOS</button>
+</div>
 
-← Back to Dashboard
-🛡️ About HealthGuard & Contact
+<div class="grid g4">
+<div class="card metric"><div class="lbl" data-k="m_hr">Heart Rate (BPM)</div><div class="val" id="mHR">--</div></div>
+<div class="card metric"><div class="lbl" data-k="m_steps">Steps Today</div><div class="val" id="mSteps">--</div></div>
+<div class="card metric"><div class="lbl" data-k="m_buzz">Wrist Buzzer</div><div class="val" id="mBuzz">--</div></div>
+<div class="card metric"><div class="lbl" data-k="m_specs">Spectacles Link</div><div class="val" id="mSpecs">--</div></div>
+</div>
 
-Biomedical Engineering & Assistive Technology
-Designed for TechRadiance Jr. World Cup Nationals (IIT Delhi). Combines wrist and head sensors with regional language accessibility and live GPS tracking to screen for Stroke (FAST criteria), Cardiac Arrhythmias, and Sleep Apnea.
-Location: New Delhi, India
-Email: team.healthguard@example.com
-Helpline: +91 11 2345 6789
+<div class="grid g2 mt">
+<div class="card">
+<h2 data-k="gps">Live GPS Location</h2>
+<table>
+<tr><th data-k="lat">Latitude</th><td id="gLat">28.7041</td></tr>
+<tr><th data-k="lng">Longitude</th><td id="gLng">77.1025</td></tr>
+</table>
+<p class="muted mt" id="gpsState">—</p>
+<div class="row">
+<button id="btnGPS" data-k="gps_ref">📍 Refresh GPS</button>
+<a id="mapLink" href="https://www.google.com/maps?q=28.7041,77.1025" target="_blank" rel="noopener" data-k="map">Open Map ↗</a>
+</div>
+</div>
+<div class="card">
+<h2 data-k="ppg">Live Optical Pulse Waveform (PPG)</h2>
+<canvas id="ppg"></canvas>
+</div>
+</div>
 
-← Back to Dashboard
-👤 Patient & Guardian Account System
+<div class="card mt">
+<div class="row" style="justify-content:space-between">
+<h2 data-k="log">Real-Time Screening & Alert Log</h2>
+<button id="btnClear">🗑 Clear</button>
+</div>
+<div class="log" id="log"></div>
+</div>
+</section>
 
+<!-- ===================== PAGE 2: HOW IT WORKS ===================== -->
+<section class="page" id="page-how">
+<h1 data-k="how_t">How It Works</h1>
+<div class="grid g2">
+<div class="card">
+<div class="icon">⌚</div>
+<h2 data-k="hub">Primary Wristband Hub</h2>
+<div>
+<span class="chip">Seeed XIAO ESP32C3</span><span class="chip">MAX30102</span><span class="chip">MPU6050</span>
+<span class="chip">0.96" OLED</span><span class="chip">3V Active Piezo</span><span class="chip">Wake-on-Pulse RF</span>
+</div>
+<h3>🧠 Brain — XIAO ESP32C3</h3>
+<p>Low-power RISC-V microcontroller with built-in BLE. Runs the sensor-fusion logic and streams <code>STATUS,BPM,STEPS</code> to this dashboard as <b>HealthBand_ESP32</b>.</p>
+<h3>❤️ MAX30102 — Pulse & SpO₂</h3>
+<p>Red + IR optical sensor reads blood-volume changes at the wrist (PPG). Detects tachycardia, bradycardia and oxygen dips.</p>
+<h3>🏃 MPU6050 — Steps & Arm-Drop</h3>
+<p>6-axis accelerometer/gyro counts steps and detects a sudden one-sided arm drop or hard impact — a key stroke/fall sign.</p>
+<h3>📟 0.96" OLED</h3>
+<p>Shows BPM, steps, mode and alerts right on the wrist.</p>
+<h3>🔔 3V Active Piezo Buzzer</h3>
+<p>READY in normal use, ARMED at night, BUZZING! during an emergency to alert the wearer and people nearby.</p>
+<h3>📡 Wake-on-Pulse RF Trigger</h3>
+<p>Sends a short RF pulse to wake the spectacles from deep sleep only when needed — saving battery on both devices.</p>
+</div>
 
-Create Account
-Account Role
+<div class="card">
+<div class="icon">👓</div>
+<h2 data-k="node">Smart Spectacle Node</h2>
+<div>
+<span class="chip">Seeed XIAO ESP32S3</span><span class="chip">Head MPU6050</span><span class="chip">Coin Vibration Motor</span>
+<span class="chip">Zero-Drain Deep Sleep</span>
+</div>
+<h3>🧠 Brain — XIAO ESP32S3</h3>
+<p>Tiny dual-core board hidden in the temple arm. Pairs with the wristband for dual-sensor confirmation.</p>
+<h3>🎯 Head MPU6050</h3>
+<p>Tracks head tilt and sudden head drop. When wrist and head both register a collapse, the alert is confirmed — fewer false alarms.</p>
+<h3>📳 Coin Vibration Motor</h3>
+<p><b>Daytime:</b> gentle temple vibration warns the wearer directly at the head.</p>
+<h3>💤 Zero-Drain Deep Sleep</h3>
+<p>Glasses sleep at near-zero current until the wristband's RF pulse wakes them.</p>
+<h3>🌙 Day → Night Handoff</h3>
+<p><b>Day (Dual-Guard):</b> wristband + glasses both monitor. <b>Night (Solo Sleep Guard):</b> glasses are taken off and placed by the bed; the wristband guards alone and, during an emergency, triggers the glasses as a <b>Bedside Alarm</b>.</p>
+</div>
+</div>
 
-Patient (Wearable User)
-Guardian / Caregiver
+<div class="card mt">
+<h2 data-k="flow">Alert Flow</h2>
+<table>
+<tr><th>Code</th><th>State</th><th>Buzzer</th><th>Spectacles</th></tr>
+<tr><td>0</td><td>Band Off Wrist</td><td>READY</td><td>SLEEP</td></tr>
+<tr><td>1</td><td>Daytime Dual-Guard Active</td><td>READY</td><td>ACTIVE</td></tr>
+<tr><td>2</td><td>Abnormal Heart Rate Alert</td><td>BUZZING!</td><td>ALARM</td></tr>
+<tr><td>3</td><td>Nighttime Sleep Mode (Glasses Off)</td><td>ARMED</td><td>BEDSIDE</td></tr>
+<tr><td>4</td><td>Sudden Collapse / Stroke Alert</td><td>BUZZING!</td><td>ALARM</td></tr>
+</table>
+<p class="muted mt">BLE: Service <code>4fafc201-1fb5-459e-8fcc-c5c9c331914b</code> · Notify characteristic <code>beb5483e-36e1-4688-b7f5-ea07361b26a8</code> · UTF-8 payload <code>"STATUS,BPM,STEPS"</code></p>
+</div>
+</section>
 
+<!-- ===================== PAGE 3: ABOUT & CONTACT ===================== -->
+<section class="page" id="page-about">
+<h1 data-k="about_t">About the Project</h1>
+<div class="card">
+<p>HealthGuard v3 is a <b>Biomedical Engineering & Assistive Technology</b> project. It uses <b>sensor fusion</b> — combining heart, motion and head-position data from two wearables — to spot medical emergencies early and call for help fast.</p>
+</div>
+<div class="grid g2 mt">
+<div class="card">
+<h2>🧠 Stroke — FAST Criteria</h2>
+<ul>
+<li><b>F</b>ace drooping — sudden head tilt / drop (spectacle MPU6050)</li>
+<li><b>A</b>rm weakness — one-sided arm drop (wrist MPU6050)</li>
+<li><b>S</b>peech difficulty — prompt check by guardian after alert</li>
+<li><b>T</b>ime to call — instant SOS with GPS location</li>
+</ul>
+</div>
+<div class="card">
+<h2>💓 Cardiac Arrhythmias</h2>
+<ul>
+<li>Tachycardia — resting BPM above safe limit (e.g. &gt;130)</li>
+<li>Bradycardia — BPM dangerously low</li>
+<li>Irregular beat intervals seen in the PPG waveform</li>
+</ul>
+</div>
+<div class="card">
+<h2>🌙 Sleep Apnea</h2>
+<ul>
+<li>SpO₂ dips during sleep (MAX30102)</li>
+<li>Night-time heart-rate swings</li>
+<li>Bedside alarm wakes the patient and family</li>
+</ul>
+</div>
+<div class="card">
+<h2 data-k="contact">Contact</h2>
+<p>📍 New Delhi, India</p>
+<p>✉️ <a href="mailto:team.healthguard@example.com">team.healthguard@example.com</a></p>
+<p>📞 <a href="tel:+911123456789">+91 11 2345 6789</a></p>
+</div>
+</div>
+<p class="muted mt">⚠️ Student prototype for education and demonstration. Not a certified medical device — in a real emergency call 112.</p>
+</section>
 
-Full Name
-Email
-Password
-Linked Guardian / Patient ID or Phone
-Create Account
+<!-- ===================== PAGE 4: ACCOUNT ===================== -->
+<section class="page" id="page-acct">
+<h1 data-k="acct_t">Patient & Guardian Account</h1>
+<div class="grid g2" id="authForms">
+<form class="card" id="fSignup" autocomplete="off">
+<h2 data-k="create">Create Account</h2>
+<label data-k="role">Role</label>
+<select id="suRole">
+<option value="Patient" data-k="patient">Patient</option>
+<option value="Guardian / Caregiver" data-k="guardian">Guardian / Caregiver</option>
+</select>
+<label data-k="name">Full Name</label><input id="suName" required>
+<label data-k="email">Email</label><input id="suEmail" type="email" required>
+<label data-k="pass">Password</label><input id="suPass" type="password" minlength="4" required>
+<label data-k="linked">Linked Guardian/Patient ID or Phone</label><input id="suLinked" required>
+<button type="submit" class="btn-green" data-k="b_create">Create Account</button>
+<div class="msg" id="suMsg"></div>
+</form>
+<form class="card" id="fLogin" autocomplete="off">
+<h2 data-k="login">Log In</h2>
+<label data-k="email">Email</label><input id="liEmail" type="email" required>
+<label data-k="pass">Password</label><input id="liPass" type="password" required>
+<button type="submit" class="btn-cyan" data-k="b_login">Log In</button>
+<div class="msg" id="liMsg"></div>
+</form>
+</div>
+<div class="card hidden" id="profileCard">
+<h2 data-k="profile">Active Profile</h2>
+<table id="profileTable"></table>
+<div class="row mt">
+<button class="btn-red" id="btnLogout" data-k="logout">Log Out</button>
+</div>
+</div>
+<p class="muted mt">Accounts are saved only in this browser (localStorage). Passwords are stored as SHA-256 hashes.</p>
+</section>
+</main>
 
+<footer>⚡ HealthGuard v3 — Dual-Wearable Stroke & Cardiac Shield · New Delhi, India</footer>
 
-Log In
-Email
-Password
-Log In
-✓ Active Account Profile
-Role: 
-Name: 
-Email: 
-Linked Contact / ID: 
-Open Live Dashboard
-Log Out
+<script>
+"use strict";
+/* ---------------- CONFIG ---------------- */
+const BLE_NAME = "HealthBand_ESP32";
+const SVC_UUID = "4fafc201-1fb5-459e-8fcc-c5c9c331914b";
+const CHR_UUID = "beb5483e-36e1-4688-b7f5-ea07361b26a8";
+const DEFAULT_LAT = 28.7041, DEFAULT_LNG = 77.1025;
 
-
-var SVC="4fafc201-1fb5-459e-8fcc-c5c9c331914b", CHR="beb5483e-36e1-4688-b7f5-ea07361b26a8";
-var tmr=null, last="", steps=1240, tk=0, curBpm=0, curLat="28.7041", curLon="77.1025";
-var I18N = {
-en: { navDash:"Dashboard", navHow:"How It Works", navAbout:"About", navAcc:"👤 Account", heroTitle:"Dual-Wearable Stroke & Cardiac Shield", heroSub:"ESP32 Wristband (with Active Buzzer) + Smart Spectacles with wake-on-pulse RF trigger, GPS tracking, and Guardian SOS alerts.", btnBle:"🔗 Connect Wristband", btnDemo:"▶ Start Auto Demo", lblState:"Protection State", lblHr:"Heart Rate", lblStp:"Steps Today", lblBuz:"Wrist Buzzer", lblSpc:"Spectacles", lblGps:"Live GPS Location Tracker", lblWave:"Live Optical Pulse Waveform (PPG)", lblLog:"Screening & Alert Log" },
-hi: { navDash:"डैशबोर्ड", navHow:"कार्यप्रणाली", navAbout:"परिचय", navAcc:"👤 खाता", heroTitle:"डुअल-वियरेबल स्ट्रोक और हृदय सुरक्षा", heroSub:"ESP32 रिस्टबैंड (बजर सहित) + स्मार्ट चश्मा, लाइव GPS ट्रैकिंग और अभिभावक SOS अलर्ट के साथ।", btnBle:"🔗 बैंड कनेक्ट करें", btnDemo:"▶ ऑटो डेमो शुरू करें", lblState:"सुरक्षा स्थिति", lblHr:"हृदय गति", lblStp:"आज के कदम", lblBuz:"रिस्ट बजर", lblSpc:"स्मार्ट चश्मा", lblGps:"लाइव GPS लोकेशन", lblWave:"लाइव पल्स वेवफॉर्म", lblLog:"अलर्ट लॉग" },
-pa: { navDash:"ਡੈਸ਼ਬੋਰਡ", navHow:"ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ", navAbout:"ਜਾਣਕਾਰੀ", navAcc:"👤 ਖਾਤਾ", heroTitle:"ਡੁਅਲ-ਵੀਅਰੇਬਲ ਸਟ੍ਰੋਕ ਅਤੇ ਦਿਲ ਸੁਰੱਖਿਆ", heroSub:"ESP32 ਰਿਸਟਬੈਂਡ (ਬਜ਼ਰ ਸਮੇਤ) + ਸਮਾਰਟ ਐਨਕਾਂ, ਲਾਈਵ GPS ਟਰੈਕਿੰਗ ਅਤੇ SOS ਅਲਰਟ।", btnBle:"🔗 ਬੈਂਡ ਕਨੈਕਟ ਕਰੋ", btnDemo:"▶ ਆਟੋ ਡੈਮੋ ਚਲਾਓ", lblState:"ਸੁਰੱਖਿਆ ਸਥਿਤੀ", lblHr:"ਦਿਲ ਦੀ ਧੜਕਣ", lblStp:"ਅੱਜ ਦੇ ਕਦਮ", lblBuz:"ਰਿਸਟ ਬਜ਼ਰ", lblSpc:"ਸਮਾਰਟ ਐਨਕਾਂ", lblGps:"ਲਾਈਵ GPS ਲੋਕੇਸ਼ਨ", lblWave:"ਲਾਈਵ ਪਲਸ ਗ੍ਰਾਫ", lblLog:"ਅਲਰਟ ਲੌਗ" },
-bn: { navDash:"ড্যাশবোর্ড", navHow:"কিভাবে কাজ করে", navAbout:"সম্পর্কে", navAcc:"👤 অ্যাকাউন্ট", heroTitle:"ডুয়াল-ওয়্যারেবল স্ট্রোক ও হার্ট সুরক্ষা", heroSub:"ESP32 রিস্টব্যান্ড (বাজার সহ) + স্মার্ট চশমা, লাইভ GPS ট্র্যাকিং এবং অভিভাবক SOS অ্যালার্ট।", btnBle:"🔗 ব্যান্ড যুক্ত করুন", btnDemo:"▶ অটো ডেমো শুরু করুন", lblState:"সুরক্ষা অবস্থা", lblHr:"হৃদস্পন্দন", lblStp:"আজকের পদক্ষেপ", lblBuz:"রিস্ট বাজার", lblSpc:"স্মার্ট চশমা", lblGps:"লাইভ GPS অবস্থান", lblWave:"লাইভ পালস গ্রাফ", lblLog:"অ্যালার্ট লগ" }
+/* ---------------- TRANSLATIONS ---------------- */
+const KEYS = ["nav_dash","nav_how","nav_about","nav_acct","mode","hello","guest","connect","connected","demo_start","demo_stop","quick","sc1","sc3","sc2","sc4","prot","sos","m_hr","m_steps","m_buzz","m_specs","gps","gps_ref","map","lat","lng","ppg","log","st0","st1","st2","st3","st4","stw","how_t","hub","node","flow","about_t","contact","acct_t","create","login","role","patient","guardian","name","email","pass","linked","b_create","b_login","profile","logout","notlogged"];
+const L = {
+en:["Dashboard","How It Works","About & Contact","Account","MODE","Hello","Guest","🔗 Connect Wristband","✅ Connected (tap to disconnect)","▶ Start Auto Demo","⏹ Stop Auto Demo","Quick-Test Scenarios","☀️ Daytime Active","🌙 Sleep Mode","💓 Cardiac Spike","🧠 Stroke / Fall","Protection Status","🚨 SOS","Heart Rate (BPM)","Steps Today","Wrist Buzzer","Spectacles Link","Live GPS Location","📍 Refresh GPS","Open Map ↗","Latitude","Longitude","Live Optical Pulse Waveform (PPG)","Real-Time Screening & Alert Log","Band Off Wrist","Daytime Dual-Guard Active","Abnormal Heart Rate — Cardiac Spike!","Nighttime Solo Sleep Guard","Sudden Collapse / Stroke Risk!","Waiting for data…","How It Works","Primary Wristband Hub","Smart Spectacle Node","Alert Flow","About the Project","Contact","Patient & Guardian Account","Create Account","Log In","Role","Patient","Guardian / Caregiver","Full Name","Email","Password","Linked Guardian/Patient ID or Phone","Create Account","Log In","Active Profile","Log Out","Not logged in"],
+hi:["डैशबोर्ड","यह कैसे काम करता है","परिचय और संपर्क","खाता","मोड","नमस्ते","अतिथि","🔗 रिस्टबैंड जोड़ें","✅ जुड़ा हुआ (हटाने हेतु टैप करें)","▶ ऑटो डेमो शुरू करें","⏹ ऑटो डेमो रोकें","त्वरित परीक्षण परिदृश्य","☀️ दिन में सक्रिय","🌙 स्लीप मोड","💓 हृदय गति उछाल","🧠 स्ट्रोक / गिरना","सुरक्षा स्थिति","🚨 SOS","हृदय गति (BPM)","आज के कदम","कलाई बजर","चश्मा लिंक","लाइव GPS स्थान","📍 GPS रीफ़्रेश करें","मानचित्र खोलें ↗","अक्षांश","देशांतर","लाइव ऑप्टिकल पल्स तरंग (PPG)","रीयल-टाइम जाँच और अलर्ट लॉग","बैंड कलाई पर नहीं","दिन का दोहरा सुरक्षा कवच सक्रिय","असामान्य हृदय गति — कार्डियक उछाल!","रात्रि एकल नींद सुरक्षा","अचानक गिरना / स्ट्रोक का खतरा!","डेटा की प्रतीक्षा…","यह कैसे काम करता है","मुख्य रिस्टबैंड हब","स्मार्ट चश्मा नोड","अलर्ट प्रवाह","परियोजना के बारे में","संपर्क","रोगी और अभिभावक खाता","खाता बनाएँ","लॉग इन","भूमिका","रोगी","अभिभावक / देखभालकर्ता","पूरा नाम","ईमेल","पासवर्ड","जुड़े अभिभावक/रोगी ID या फ़ोन","खाता बनाएँ","लॉग इन करें","सक्रिय प्रोफ़ाइल","लॉग आउट","लॉग इन नहीं"],
+pa:["ਡੈਸ਼ਬੋਰਡ","ਇਹ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ","ਜਾਣ-ਪਛਾਣ ਅਤੇ ਸੰਪਰਕ","ਖਾਤਾ","ਮੋਡ","ਸਤ ਸ੍ਰੀ ਅਕਾਲ","ਮਹਿਮਾਨ","🔗 ਰਿਸਟਬੈਂਡ ਜੋੜੋ","✅ ਜੁੜਿਆ (ਹਟਾਉਣ ਲਈ ਟੈਪ ਕਰੋ)","▶ ਆਟੋ ਡੈਮੋ ਸ਼ੁਰੂ","⏹ ਆਟੋ ਡੈਮੋ ਬੰਦ","ਤੁਰੰਤ ਟੈਸਟ ਸਥਿਤੀਆਂ","☀️ ਦਿਨ ਵੇਲੇ ਸਰਗਰਮ","🌙 ਨੀਂਦ ਮੋਡ","💓 ਦਿਲ ਦੀ ਧੜਕਣ ਵਾਧਾ","🧠 ਸਟ੍ਰੋਕ / ਡਿੱਗਣਾ","ਸੁਰੱਖਿਆ ਸਥਿਤੀ","🚨 SOS","ਦਿਲ ਦੀ ਧੜਕਣ (BPM)","ਅੱਜ ਦੇ ਕਦਮ","ਗੁੱਟ ਬਜ਼ਰ","ਐਨਕ ਲਿੰਕ","ਲਾਈਵ GPS ਟਿਕਾਣਾ","📍 GPS ਤਾਜ਼ਾ ਕਰੋ","ਨਕਸ਼ਾ ਖੋਲ੍ਹੋ ↗","ਅਕਸ਼ਾਂਸ਼","ਰੇਖਾਂਸ਼","ਲਾਈਵ ਆਪਟੀਕਲ ਪਲਸ ਤਰੰਗ (PPG)","ਰੀਅਲ-ਟਾਈਮ ਜਾਂਚ ਅਤੇ ਅਲਰਟ ਲੌਗ","ਬੈਂਡ ਗੁੱਟ ਤੋਂ ਬਾਹਰ","ਦਿਨ ਦੀ ਦੋਹਰੀ ਸੁਰੱਖਿਆ ਸਰਗਰਮ","ਅਸਧਾਰਨ ਧੜਕਣ — ਦਿਲ ਦਾ ਵਾਧਾ!","ਰਾਤ ਦੀ ਇਕੱਲੀ ਨੀਂਦ ਸੁਰੱਖਿਆ","ਅਚਾਨਕ ਡਿੱਗਣਾ / ਸਟ੍ਰੋਕ ਦਾ ਖ਼ਤਰਾ!","ਡੇਟਾ ਦੀ ਉਡੀਕ…","ਇਹ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ","ਮੁੱਖ ਰਿਸਟਬੈਂਡ ਹੱਬ","ਸਮਾਰਟ ਐਨਕ ਨੋਡ","ਅਲਰਟ ਪ੍ਰਵਾਹ","ਪ੍ਰੋਜੈਕਟ ਬਾਰੇ","ਸੰਪਰਕ","ਮਰੀਜ਼ ਅਤੇ ਸਰਪ੍ਰਸਤ ਖਾਤਾ","ਖਾਤਾ ਬਣਾਓ","ਲੌਗ ਇਨ","ਭੂਮਿਕਾ","ਮਰੀਜ਼","ਸਰਪ੍ਰਸਤ / ਦੇਖਭਾਲਕਰਤਾ","ਪੂਰਾ ਨਾਮ","ਈਮੇਲ","ਪਾਸਵਰਡ","ਜੁੜੇ ਸਰਪ੍ਰਸਤ/ਮਰੀਜ਼ ID ਜਾਂ ਫ਼ੋਨ","ਖਾਤਾ ਬਣਾਓ","ਲੌਗ ਇਨ ਕਰੋ","ਸਰਗਰਮ ਪ੍ਰੋਫਾਈਲ","ਲੌਗ ਆਊਟ","ਲੌਗ ਇਨ ਨਹੀਂ"],
+bn:["ড্যাশবোর্ড","কীভাবে কাজ করে","পরিচিতি ও যোগাযোগ","অ্যাকাউন্ট","মোড","নমস্কার","অতিথি","🔗 রিস্টব্যান্ড যুক্ত করুন","✅ যুক্ত (বিচ্ছিন্ন করতে ট্যাপ করুন)","▶ অটো ডেমো শুরু","⏹ অটো ডেমো বন্ধ","দ্রুত পরীক্ষার পরিস্থিতি","☀️ দিনের সক্রিয়","🌙 ঘুম মোড","💓 হৃদস্পন্দন বৃদ্ধি","🧠 স্ট্রোক / পড়ে যাওয়া","সুরক্ষা অবস্থা","🚨 SOS","হৃদস্পন্দন (BPM)","আজকের পদক্ষেপ","কব্জি বাজার","চশমা লিংক","লাইভ GPS অবস্থান","📍 GPS রিফ্রেশ","মানচিত্র খুলুন ↗","অক্ষাংশ","দ্রাঘিমাংশ","লাইভ অপটিক্যাল পালস তরঙ্গ (PPG)","রিয়েল-টাইম স্ক্রিনিং ও সতর্কতা লগ","ব্যান্ড কব্জিতে নেই","দিনের দ্বৈত সুরক্ষা সক্রিয়","অস্বাভাবিক হৃদস্পন্দন — কার্ডিয়াক বৃদ্ধি!","রাতের একক ঘুম সুরক্ষা","হঠাৎ পড়ে যাওয়া / স্ট্রোকের ঝুঁকি!","ডেটার অপেক্ষা…","কীভাবে কাজ করে","প্রধান রিস্টব্যান্ড হাব","স্মার্ট চশমা নোড","সতর্কতা প্রবাহ","প্রকল্প সম্পর্কে","যোগাযোগ","রোগী ও অভিভাবক অ্যাকাউন্ট","অ্যাকাউন্ট তৈরি","লগ ইন","ভূমিকা","রোগী","অভিভাবক / পরিচর্যাকারী","পূর্ণ নাম","ইমেল","পাসওয়ার্ড","সংযুক্ত অভিভাবক/রোগী ID বা ফোন","অ্যাকাউন্ট তৈরি করুন","লগ ইন করুন","সক্রিয় প্রোফাইল","লগ আউট","লগ ইন করা নেই"]
 };
-function setLang(l){
-var d=I18N[l]||I18N.en;
-document.querySelectorAll("[data-k]").forEach(function(el){
-var k=el.getAttribute("data-k");
-if(d[k]) el.innerText=d[k];
-});
-log("Language switched to "+l.toUpperCase());
-}
-function go(id){
-document.querySelectorAll(".page").forEach(function(e){e.classList.remove("active");});
-document.querySelectorAll(".nav-btn").forEach(function(e){e.classList.remove("active");});
-document.getElementById("p-"+id).classList.add("active");
-document.getElementById("n-"+id).classList.add("active");
-}
-setInterval(function(){ document.getElementById("clk").innerText=new Date().toTimeString().split(" ")[0]; },1000);
-function getGPS(){
-if(!navigator.geolocation){ document.getElementById("gpsTxt").innerText="📍 GPS unavailable on browser"; return; }
-navigator.geolocation.getCurrentPosition(function(pos){
-curLat=pos.coords.latitude.toFixed(5);
-curLon=pos.coords.longitude.toFixed(5);
-document.getElementById("gpsTxt").innerText="📍 Live GPS: "+curLat+", "+curLon;
-document.getElementById("mapLink").href="google.com"+curLat+","+curLon;
-log("GPS lock acquired ("+curLat+", "+curLon+")");
-}, function(){
-document.getElementById("gpsTxt").innerText="📍 GPS Default (New Delhi): "+curLat+", "+curLon;
-});
-}
-function syncAuth(){
-var u=JSON.parse(localStorage.getItem("hg_u")||"null");
-if(u){
-document.getElementById("greet").innerText=u.r+": "+u.n;
-document.getElementById("authBox").style.display="none";
-document.getElementById("profBox").style.display="block";
-document.getElementById("pRole").innerText=u.r;
-document.getElementById("pName").innerText=u.n;
-document.getElementById("pMail").innerText=u.m;
-document.getElementById("pLink").innerText=u.l||"Not linked";
-} else {
-document.getElementById("greet").innerText="Guest Mode";
-document.getElementById("authBox").style.display="grid";
-document.getElementById("profBox").style.display="none";
-}
-}
-function reg(){
-var r=document.getElementById("rRole").value, n=document.getElementById("rName").value.trim(), m=document.getElementById("rMail").value.trim().toLowerCase(), p=document.getElementById("rPass").value, l=document.getElementById("rLink").value.trim();
-if(!n||!m||!p){ document.getElementById("aMsg").innerText="Fill Name, Email & Password."; return; }
-var db=JSON.parse(localStorage.getItem("hg_db")||"{}");
-db[m]={r:r,n:n,m:m,p:p,l:l};
-localStorage.setItem("hg_db",JSON.stringify(db));
-localStorage.setItem("hg_u",JSON.stringify(db[m]));
-syncAuth(); log(r+" account created for "+n);
-}
-function login(){
-var m=document.getElementById("lMail").value.trim().toLowerCase(), p=document.getElementById("lPass").value;
-var db=JSON.parse(localStorage.getItem("hg_db")||"{}");
-if(db[m]&&db[m].p===p){ localStorage.setItem("hg_u",JSON.stringify(db[m])); syncAuth(); log("Logged in as "+db[m].n+" ("+db[m].r+")"); }
-else document.getElementById("aMsg").innerText="Invalid email or password.";
-}
-function logout(){ localStorage.removeItem("hg_u"); syncAuth(); log("Logged out."); }
-function sos(){
-var u=JSON.parse(localStorage.getItem("hg_u")||"null");
-var tgt=(u&&u.l)?u.l:"Linked Guardian";
-var mapUrl="google.com"+curLat+","+curLon;
-log("SOS DISPATCHED to "+tgt+" | GPS: "+curLat+","+curLon,true);
-alert("EMERGENCY SOS ALERT (Simulation)\nTarget: "+tgt+"\nHeart Rate: "+document.getElementById("bpm").innerText+" BPM\nLive GPS: "+mapUrl);
-}
-function log(t,al){
-var d=document.createElement("div");
-if(al) d.className="red";
-d.innerText="["+new Date().toTimeString().split(" ")[0]+"] "+t;
-document.getElementById("log").prepend(d);
-}
-function render(raw){
-var p=raw.trim().split(","); if(p.length<3) return;
-curBpm=parseInt(p[1])||0;
-document.getElementById("bpm").innerText=p[1];
-document.getElementById("stp").innerText=p;
-var b=document.getElementById("ban"), st=document.getElementById("st"), bg=document.getElementById("badge"), sp=document.getElementById("sp"), bz=document.getElementById("buz");
-b.className="card status";
-if(p[0]==="1"){ b.classList.add("active"); st.innerText="Daytime Dual-Guard Active"; bg.innerText="Band + Glasses ON"; sp.innerText="ACTIVE"; sp.style.color="#10b981"; bz.innerText="ARMED"; bz.style.color="#38bdf8"; if(last!=="1") log("Pulse detected — Spectacles woken via RF."); }
-else if(p[0]==="3"){ b.classList.add("sleep"); st.innerText="Nighttime Sleep Guard (Band Solo)"; bg.innerText="Sleep Mode"; sp.innerText="BEDSIDE"; sp.style.color="#f59e0b"; bz.innerText="ARMED"; bz.style.color="#38bdf8"; if(last!=="3") log("Glasses off — Solo Sleep Monitoring active."); }
-else if(p[0]==="2"){ b.classList.add("alert"); st.innerText="CRITICAL: Abnormal Heart Rate Spike!"; bg.innerText="EMERGENCY"; sp.innerText="ALARM"; sp.style.color="#ef4444"; bz.innerText="BUZZING!"; bz.style.color="#ef4444"; if(last!=="2") log("ALERT: Abnormal pulse ("+p[1]+" BPM)! Wrist Buzzer ON.",true); }
-else if(p[0]==="4"){ b.classList.add("alert"); st.innerText="CRITICAL: Sudden Collapse / Stroke Risk!"; bg.innerText="EMERGENCY"; sp.innerText="ALARM"; sp.style.color="#ef4444"; bz.innerText="BUZZING!"; bz.style.color="#ef4444"; if(last!=="4") log("ALERT: Sudden collapse detected! Wrist Buzzer ON.",true); }
-else { st.innerText="Band Off Wrist"; bg.innerText="Standby"; sp.innerText="SLEEP"; sp.style.color="#94a3b8"; bz.innerText="READY"; bz.style.color="#94a3b8"; }
-last=p[0];
-}
-function man(v){ if(tmr){clearInterval(tmr);tmr=null;document.getElementById("demoBtn").innerText="▶ Start Auto Demo";} render(v); }
-function demo(){
-var btn=document.getElementById("demoBtn");
-if(tmr){ clearInterval(tmr); tmr=null; btn.innerText="▶ Start Auto Demo"; log("Demo stopped."); return; }
-btn.innerText="⏹ Stop Auto Demo"; last=""; tk=0; log("Auto Demo started...");
-var step=function(){
-tk++; steps+=2;
-if(tk<=3) render("1,"+(72+tk)+","+steps);
-else if(tk<=6) render("3,"+(59+tk)+","+steps);
-else if(tk<=8) render("2,150,"+steps);
-else if(tk<=10) render("4,92,"+steps);
-else tk=0;
+
+/* ---------------- HELPERS ---------------- */
+const $ = id => document.getElementById(id);
+const store = {
+get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 };
-step(); tmr=setInterval(step,2200);
+let lang = store.get("hg_lang", "en");
+if(!L[lang]) lang = "en";
+function t(k){ const i = KEYS.indexOf(k); if(i < 0) return k; return (L[lang] && L[lang][i]) || L.en[i]; }
+const pad = n => String(n).padStart(2, "0");
+const now = () => { const d = new Date(); return pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds()); };
+
+/* ---------------- STATE ---------------- */
+const S = { status:-1, bpm:0, steps:0, lat:DEFAULT_LAT, lng:DEFAULT_LNG, gpsLive:false,
+demoTimer:null, demoTick:0, device:null, chr:null };
+
+/* ---------------- LOG ---------------- */
+function log(msg, cls){
+const box = $("log"), d = document.createElement("div");
+if(cls) d.className = cls;
+d.textContent = "["+now()+"] " + msg;
+box.appendChild(d);
+while(box.children.length > 300) box.removeChild(box.firstChild);
+box.scrollTop = box.scrollHeight;
 }
-async function ble(){
-if(tmr) demo();
-if(!navigator.bluetooth){ alert("Use Google Chrome over HTTPS for Web Bluetooth."); return; }
+
+/* ---------------- NAVIGATION ---------------- */
+function showPage(p){
+if(!$("page-"+p)) p = "dash";
+document.querySelectorAll(".page").forEach(s => s.classList.toggle("show", s.id === "page-"+p));
+document.querySelectorAll("[data-page]").forEach(b => b.classList.toggle("active", b.dataset.page === p));
+if(location.hash !== "#"+p) history.replaceState(null, "", "#"+p);
+window.scrollTo(0, 0);
+if(p === "dash") resizeCanvas();
+}
+document.querySelectorAll("[data-page]").forEach(b => b.addEventListener("click", () => showPage(b.dataset.page)));
+
+/* ---------------- LANGUAGE ---------------- */
+function applyLang(l){
+if(!L[l]) l = "en";
+lang = l; store.set("hg_lang", l);
+document.documentElement.lang = l;
+document.querySelectorAll("[data-k]").forEach(e => { e.textContent = t(e.dataset.k); });
+document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("active", b.dataset.lang === l));
+renderAll();
+}
+document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)));
+
+/* ---------------- CLOCK ---------------- */
+function tickClock(){ $("clock").textContent = now(); }
+setInterval(tickClock, 1000); tickClock();
+
+/* ---------------- TELEMETRY ---------------- */
+const MODE_SHORT = ["OFF-WRIST","DAY GUARD","CARDIAC ALERT","NIGHT GUARD","STROKE ALERT"];
+function buzzerState(s){ return s === 2 || s === 4 ? "BUZZING!" : s === 3 ? "ARMED" : "READY"; }
+function specsState(s){ return s === 2 || s === 4 ? "ALARM" : s === 3 ? "BEDSIDE" : s === 1 ? "ACTIVE" : "SLEEP"; }
+
+function renderTelemetry(){
+const s = S.status, card = $("statusCard");
+card.classList.remove("st-green","st-amber","st-red","st-grey");
+if(s < 0){
+$("statusText").textContent = t("stw");
+card.classList.add("st-grey");
+$("modeBadge").textContent = t("mode")+": --";
+["mHR","mSteps","mBuzz","mSpecs"].forEach(id => { $(id).textContent = "--"; $(id).style.color = ""; });
+return;
+}
+$("statusText").textContent = t("st"+s);
+card.classList.add(s === 1 ? "st-green" : s === 3 ? "st-amber" : (s === 2 || s === 4) ? "st-red" : "st-grey");
+const badge = $("modeBadge");
+badge.textContent = t("mode")+": "+MODE_SHORT[s];
+badge.style.color = s === 1 ? "var(--green)" : s === 3 ? "var(--amber)" : (s === 2 || s === 4) ? "var(--red)" : "var(--muted)";
+
+$("mHR").textContent = S.bpm + " ❤";
+$("mHR").style.color = (S.bpm > 130 || (S.bpm > 0 && S.bpm < 45)) ? "var(--red)" : "var(--green)";
+$("mSteps").textContent = S.steps.toLocaleString("en-IN");
+$("mSteps").style.color = "var(--cyan)";
+const bz = buzzerState(s), sp = specsState(s);
+$("mBuzz").textContent = bz;
+$("mBuzz").style.color = bz === "BUZZING!" ? "var(--red)" : bz === "ARMED" ? "var(--amber)" : "var(--green)";
+$("mSpecs").textContent = sp;
+$("mSpecs").style.color = sp === "ALARM" ? "var(--red)" : sp === "BEDSIDE" ? "var(--amber)" : sp === "ACTIVE" ? "var(--green)" : "var(--muted)";
+}
+
+function handlePayload(raw, src){
+const text = String(raw).replace(/\0/g, "").trim();
+const parts = text.split(",").map(x => parseInt(x.trim(), 10));
+if(parts.length < 3 || parts.some(isNaN) || parts[0] < 0 || parts[0] > 4){
+log("⚠ Invalid payload from "+src+": \""+text+"\"", "warn");
+return;
+}
+const prev = S.status;
+S.status = parts[0]; S.bpm = Math.max(0, parts[1]); S.steps = Math.max(0, parts[2]);
+renderTelemetry();
+if(prev !== S.status){
+const crit = S.status === 2 || S.status === 4;
+const cls = crit ? "crit" : S.status === 3 ? "warn" : S.status === 1 ? "ok" : "";
+log((crit ? "🚨 CRITICAL — " : "ℹ ") + t("st"+S.status) + " | BPM " + S.bpm + " | Steps " + S.steps + " ["+src+"]", cls);
+if(crit){
+log("🔔 Wrist buzzer BUZZING · 👓 Spectacles ALARM triggered", "crit");
+if(navigator.vibrate) try{ navigator.vibrate([300,150,300,150,600]); }catch(e){}
+}
+} else if(S.bpm > 130){
+log("⚠ High BPM reading: " + S.bpm, "warn");
+}
+}
+
+/* ---------------- QUICK TEST ---------------- */
+document.querySelectorAll("[data-payload]").forEach(b => b.addEventListener("click", () => {
+if(S.demoTimer) stopDemo();
+log("🧪 Test payload sent: \"" + b.dataset.payload + "\"");
+handlePayload(b.dataset.payload, "TEST");
+}));
+
+/* ---------------- AUTO DEMO ---------------- */
+const DEMO_SEQ = [[1,74],[1,82],[3,60],[3,56],[2,152],[1,78],[4,88],[0,0]];
+let demoSteps = 1240;
+function demoStep(){
+const idx = Math.floor(S.demoTick / 5) % DEMO_SEQ.length;
+const [st, base] = DEMO_SEQ[idx];
+const bpm = base === 0 ? 0 : Math.max(35, base + Math.round((Math.random() - 0.5) * 6));
+if(st === 1) demoSteps += 3 + Math.floor(Math.random() * 8);
+handlePayload(st + "," + bpm + "," + demoSteps, "DEMO");
+S.demoTick++;
+}
+function startDemo(){
+if(S.demoTimer) return;
+S.demoTick = 0;
+log("▶ Auto demo started (cycles through all 5 states)", "ok");
+demoStep();
+S.demoTimer = setInterval(demoStep, 1000);
+renderButtons();
+}
+function stopDemo(){
+if(!S.demoTimer) return;
+clearInterval(S.demoTimer); S.demoTimer = null;
+log("⏹ Auto demo stopped");
+renderButtons();
+}
+$("btnDemo").addEventListener("click", () => S.demoTimer ? stopDemo() : startDemo());
+
+/* ---------------- WEB BLUETOOTH ---------------- */
+async function connectBLE(){
+if(S.device){ // already connected -> disconnect
+try{ if(S.device.gatt.connected) S.device.gatt.disconnect(); }catch(e){}
+return;
+}
+if(!navigator.bluetooth){
+log("❌ Web Bluetooth not supported here. Use Chrome or Edge (Android / Windows / Mac / ChromeOS) over HTTPS.", "crit");
+alert("Web Bluetooth is not supported in this browser.\nUse Chrome or Edge on Android, Windows, macOS or ChromeOS (iPhone Safari does not support it).\nYou can still use the Quick-Test buttons and Auto Demo.");
+return;
+}
 try{
-log("Scanning for HealthBand_ESP32...");
-var dev=await navigator.bluetooth.requestDevice({filters:[{name:"HealthBand_ESP32"}],optionalServices:[SVC]});
-var srv=await dev.gatt.connect();
-var svc=await srv.getPrimaryService(SVC);
-var ch=await svc.getCharacteristic(CHR);
-await ch.startNotifications();
-log("Connected to HealthBand_ESP32!");
-ch.addEventListener("characteristicvaluechanged",function(e){ render(new TextDecoder().decode(e.target.value)); });
-}catch(e){ log("BLE Error: "+e.message,true); }
+log("🔍 Scanning for " + BLE_NAME + "…");
+const device = await navigator.bluetooth.requestDevice({ filters:[{ name: BLE_NAME }], optionalServices:[SVC_UUID] });
+device.addEventListener("gattserverdisconnected", onDisconnected);
+log("🔗 Connecting to " + (device.name || BLE_NAME) + "…");
+const server = await device.gatt.connect();
+const service = await server.getPrimaryService(SVC_UUID);
+const chr = await service.getCharacteristic(CHR_UUID);
+chr.addEventListener("characteristicvaluechanged", e => {
+handlePayload(new TextDecoder("utf-8").decode(e.target.value), "BLE");
+});
+await chr.startNotifications();
+S.device = device; S.chr = chr;
+stopDemo();
+log("✅ Wristband connected — live notifications active", "ok");
+if(chr.properties && chr.properties.read){
+try{ const v = await chr.readValue(); handlePayload(new TextDecoder("utf-8").decode(v), "BLE"); }catch(e){}
 }
-var cv=document.getElementById("cv"), cx=cv.getContext("2d"), xp=0, ly=40;
-setInterval(function(){
-cx.fillStyle="rgba(9,16,29,0.14)"; cx.fillRect(xp,0,12,cv.height);
-var y=40;
-if(curBpm>0){ var ph=xp%60; y=(ph===15)?12:(ph===18)?65:(ph===22)?28:40+Math.sin(xp*0.1)*2; }
-cx.strokeStyle=curBpm>130?"#ef4444":"#10b981"; cx.lineWidth=2.2;
-cx.beginPath(); cx.moveTo(xp,ly); cx.lineTo(xp+3,y); cx.stroke();
-ly=y; xp+=3; if(xp>cv.width){xp=0;ly=40;}
-},30);
-syncAuth();
-getGPS();
+}catch(err){
+if(err && err.name === "NotFoundError") log("ℹ Device selection cancelled", "warn");
+else log("❌ BLE error: " + (err && err.message ? err.message : err), "crit");
+S.device = null; S.chr = null;
+}
+renderButtons();
+}
+function onDisconnected(){
+log("⚠ Wristband disconnected", "warn");
+S.device = null; S.chr = null;
+renderButtons();
+}
+$("btnConnect").addEventListener("click", connectBLE);
+
+function renderButtons(){
+const c = $("btnConnect");
+c.textContent = S.device ? t("connected") : t("connect");
+c.classList.toggle("on", !!S.device);
+const d = $("btnDemo");
+d.textContent = S.demoTimer ? t("demo_stop") : t("demo_start");
+d.classList.toggle("on", !!S.demoTimer);
+}
+
+/* ---------------- GPS ---------------- */
+function mapUrl(){ return "https://www.google.com/maps?q=" + S.lat.toFixed(6) + "," + S.lng.toFixed(6); }
+function renderGPS(){
+$("gLat").textContent = S.lat.toFixed(6);
+$("gLng").textContent = S.lng.toFixed(6);
+$("mapLink").href = mapUrl();
+}
+function gpsFallback(reason){
+S.lat = DEFAULT_LAT; S.lng = DEFAULT_LNG; S.gpsLive = false;
+$("gpsState").textContent = "📌 Default: New Delhi (" + reason + ")";
+renderGPS();
+log("⚠ GPS unavailable (" + reason + ") — using New Delhi default", "warn");
+}
+function refreshGPS(){
+if(!navigator.geolocation){ gpsFallback("not supported"); return; }
+$("gpsState").textContent = "⏳ Locating…";
+navigator.geolocation.getCurrentPosition(pos => {
+S.lat = pos.coords.latitude; S.lng = pos.coords.longitude; S.gpsLive = true;
+$("gpsState").textContent = "🛰 Live fix · ±" + Math.round(pos.coords.accuracy) + " m · " + now();
+renderGPS();
+log("📍 GPS updated: " + S.lat.toFixed(5) + ", " + S.lng.toFixed(5), "ok");
+}, err => {
+gpsFallback(err.code === 1 ? "permission denied" : err.message || "error");
+}, { enableHighAccuracy:true, timeout:10000, maximumAge:0 });
+}
+$("btnGPS").addEventListener("click", refreshGPS);
+
+/* ---------------- PPG WAVEFORM ---------------- */
+const cv = $("ppg"), ctx = cv.getContext("2d");
+let W = 0, H = 0, buf = [], phase = 0, lastT = performance.now();
+function resizeCanvas(){
+const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
+if(r.width === 0) return;
+W = Math.round(r.width); H = Math.round(r.height);
+cv.width = W * dpr; cv.height = H * dpr;
+ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+if(buf.length > W) buf = buf.slice(buf.length - W);
+}
+window.addEventListener("resize", resizeCanvas);
+function ppgShape(p){
+const g = (x, m, s) => Math.exp(-((x - m) * (x - m)) / (2 * s * s));
+return 1.0 * g(p, 0.15, 0.055) + 0.35 * g(p, 0.42, 0.07) - 0.08 * g(p, 0.32, 0.03);
+}
+function drawPPG(ts){
+const dt = Math.min(0.1, (ts - lastT) / 1000); lastT = ts;
+if(W > 0){
+const active = S.status > 0 && S.bpm > 0;
+const pxPerSec = 120, n = Math.max(1, Math.round(dt * pxPerSec));
+for(let i = 0; i < n; i++){
+let v = 0;
+if(active){
+phase = (phase + (S.bpm / 60) / pxPerSec) % 1;
+v = ppgShape(phase) + (Math.random() - 0.5) * 0.04;
+} else v = (Math.random() - 0.5) * 0.02;
+buf.push(v);
+}
+if(buf.length > W) buf.splice(0, buf.length - W);
+
+ctx.clearRect(0, 0, W, H);
+ctx.strokeStyle = "rgba(56,189,248,.08)"; ctx.lineWidth = 1;
+for(let x = 0; x < W; x += 30){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+for(let y = 0; y < H; y += 30){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+const color = S.bpm > 130 ? "#ef4444" : "#10b981";
+ctx.strokeStyle = color; ctx.lineWidth = 2.2;
+ctx.shadowColor = color; ctx.shadowBlur = 8;
+ctx.beginPath();
+const off = W - buf.length;
+for(let i = 0; i < buf.length; i++){
+const y = H * 0.82 - buf[i] * H * 0.62;
+i === 0 ? ctx.moveTo(off + i, y) : ctx.lineTo(off + i, y);
+}
+ctx.stroke(); ctx.shadowBlur = 0;
+
+ctx.fillStyle = color; ctx.font = "bold 14px ui-monospace,Consolas,monospace";
+ctx.fillText(active ? S.bpm + " BPM" : "NO SIGNAL", 10, 20);
+}
+requestAnimationFrame(drawPPG);
+}
+
+/* ---------------- ACCOUNTS ---------------- */
+const getUsers = () => store.get("hg_users", []);
+const getSession = () => store.get("hg_session", null);
+function currentUser(){ const e = getSession(); return e ? getUsers().find(u => u.email === e) || null : null; }
+async function hashPass(s){
+try{
+if(window.crypto && crypto.subtle){
+const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("");
+}
+}catch(e){}
+return "b64:" + btoa(unescape(encodeURIComponent(s)));
+}
+function setMsg(id, txt, ok){ const m = $(id); m.textContent = txt; m.className = "msg " + (ok ? "ok" : "err"); }
+
+$("fSignup").addEventListener("submit", async e => {
+e.preventDefault();
+const role = $("suRole").value, name = $("suName").value.trim(),
+email = $("suEmail").value.trim().toLowerCase(), pass = $("suPass").value,
+linked = $("suLinked").value.trim();
+if(!name || !email || !pass || !linked){ setMsg("suMsg", "Please fill in all fields.", false); return; }
+if(pass.length < 4){ setMsg("suMsg", "Password must be at least 4 characters.", false); return; }
+const users = getUsers();
+if(users.some(u => u.email === email)){ setMsg("suMsg", "An account with this email already exists.", false); return; }
+const id = "HG-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+users.push({ id, role, name, email, pass: await hashPass(pass), linked, created: new Date().toLocaleString("en-IN") });
+store.set("hg_users", users);
+store.set("hg_session", email);
+$("fSignup").reset();
+setMsg("suMsg", "✅ Account created. Your ID: " + id, true);
+log("👤 Account created: " + name + " (" + role + ")", "ok");
+renderAll();
+});
+
+$("fLogin").addEventListener("submit", async e => {
+e.preventDefault();
+const email = $("liEmail").value.trim().toLowerCase(), pass = $("liPass").value;
+const u = getUsers().find(x => x.email === email);
+if(!u || u.pass !== await hashPass(pass)){ setMsg("liMsg", "❌ Wrong email or password.", false); return; }
+store.set("hg_session", email);
+$("fLogin").reset();
+setMsg("liMsg", "", true);
+log("🔓 Logged in: " + u.name, "ok");
+renderAll();
+});
+
+$("btnLogout").addEventListener("click", () => {
+const u = currentUser();
+try{ localStorage.removeItem("hg_session"); }catch(e){}
+if(u) log("🔒 Logged out: " + u.name);
+renderAll();
+});
+
+function renderProfile(){
+const u = currentUser();
+$("authForms").classList.toggle("hidden", !!u);
+$("profileCard").classList.toggle("hidden", !u);
+const tb = $("profileTable");
+tb.innerHTML = "";
+if(!u) return;
+const rows = [["ID", u.id], [t("role"), u.role === "Patient" ? t("patient") : t("guardian")], [t("name"), u.name],
+[t("email"), u.email], [t("linked"), u.linked], ["Created", u.created]];
+rows.forEach(([k, v]) => {
+const tr = document.createElement("tr"), th = document.createElement("th"), td = document.createElement("td");
+th.textContent = k; td.textContent = v; tr.append(th, td); tb.appendChild(tr);
+});
+}
+function renderGreeting(){
+const u = currentUser();
+$("greeting").textContent = t("hello") + ", " + (u ? u.name : t("guest"));
+}
+
+/* ---------------- SOS ---------------- */
+$("btnSOS").addEventListener("click", () => {
+const u = currentUser();
+const statusTxt = S.status >= 0 ? t("st"+S.status) : t("stw");
+const msg =
+"🚨 SOS EMERGENCY ALERT 🚨\n\n" +
+"User: " + (u ? u.name + " (" + u.role + ", " + u.id + ")" : t("notlogged")) + "\n" +
+"Linked Guardian / Contact: " + (u ? u.linked : "— (log in on the Account page to add one)") + "\n" +
+"Current BPM: " + (S.bpm || "--") + "\n" +
+"Status: " + statusTxt + "\n" +
+"Time: " + new Date().toLocaleString("en-IN") + "\n" +
+"Location (" + (S.gpsLive ? "live GPS" : "default") + "): " + mapUrl() + "\n\n" +
+"Helpline: +91 11 2345 6789 · Emergency: 112";
+log("🚨 SOS TRIGGERED — contact: " + (u ? u.linked : "none") + " | BPM " + (S.bpm || "--") + " | " + mapUrl(), "crit");
+if(navigator.vibrate) try{ navigator.vibrate([500,200,500]); }catch(e){}
+alert(msg);
+});
+
+/* ---------------- MISC ---------------- */
+$("btnClear").addEventListener("click", () => { $("log").innerHTML = ""; log("🗑 Log cleared"); });
+
+function renderAll(){ renderTelemetry(); renderButtons(); renderGPS(); renderGreeting(); renderProfile(); }
+
+/* ---------------- INIT ---------------- */
+applyLang(lang);
+showPage((location.hash || "#dash").slice(1));
+window.addEventListener("hashchange", () => showPage(location.hash.slice(1)));
+resizeCanvas();
+requestAnimationFrame(drawPPG);
+log("⚡ HealthGuard v3 dashboard ready", "ok");
+log("ℹ Connect the wristband, start the Auto Demo, or use a Quick-Test button");
+refreshGPS();
+</script>
+</body>
+</html>
+Compose
