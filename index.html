@@ -115,6 +115,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:24px}
 <button class="btn-amber" data-payload="3,60,1240" data-k="sc3">🌙 Sleep Mode</button>
 <button class="btn-red" data-payload="2,152,1240" data-k="sc2">💓 Cardiac Spike</button>
 <button class="btn-red" data-payload="4,88,1240" data-k="sc4">🧠 Stroke / Fall</button>
+<button class="btn-red" data-payload="5,92,1240" data-k="sc5">🗣️ Slurred Speech</button>
 </div>
 </div>
 
@@ -191,12 +192,14 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:24px}
 <h2 data-k="node">Smart Spectacle Node</h2>
 <div>
 <span class="chip">Seeed XIAO ESP32S3</span><span class="chip">Head MPU6050</span><span class="chip">Coin Vibration Motor</span>
-<span class="chip">Zero-Drain Deep Sleep</span>
+<span class="chip">Zero-Drain Deep Sleep</span><span class="chip">INMP441 Mic</span>
 </div>
 <h3>🧠 Brain — XIAO ESP32S3</h3>
 <p>Tiny dual-core board hidden in the temple arm. Pairs with the wristband for dual-sensor confirmation.</p>
 <h3>🎯 Head MPU6050</h3>
 <p>Tracks head tilt and sudden head drop. When wrist and head both register a collapse, the alert is confirmed — fewer false alarms.</p>
+<h3>🗣️ INMP441 I2S Microphone — Speech Check</h3>
+<p>Sits near the mouth in the frame. The wearer says a fixed phrase; the ESP32S3 compares syllable rate, pauses and articulation with their own healthy baseline. A big change raises a <b>Slurred Speech Alert</b> (FAST "S").</p>
 <h3>📳 Coin Vibration Motor</h3>
 <p><b>Daytime:</b> gentle temple vibration warns the wearer directly at the head.</p>
 <h3>💤 Zero-Drain Deep Sleep</h3>
@@ -215,8 +218,9 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:24px}
 <tr><td>2</td><td>Abnormal Heart Rate Alert</td><td>BUZZING!</td><td>ALARM</td></tr>
 <tr><td>3</td><td>Nighttime Sleep Mode (Glasses Off)</td><td>ARMED</td><td>BEDSIDE</td></tr>
 <tr><td>4</td><td>Sudden Collapse / Stroke Alert</td><td>BUZZING!</td><td>ALARM</td></tr>
+<tr><td>5</td><td>Slurred Speech Alert (INMP441)</td><td>BUZZING!</td><td>ALARM</td></tr>
 </table>
-<p class="muted mt">BLE: Service <code>4fafc201-1fb5-459e-8fcc-c5c9c331914b</code> · Notify characteristic <code>beb5483e-36e1-4688-b7f5-ea07361b26a8</code> · UTF-8 payload <code>"STATUS,BPM,STEPS"</code></p>
+<p class="muted mt">BLE: Service <code>4fafc201-1fb5-459e-8fcc-c5c9c331914b</code> · Notify characteristic <code>beb5483e-36e1-4688-b7f5-ea07361b26a8</code> · UTF-8 payload <code>"STATUS,BPM,STEPS"</code> · Status 0–5</p>
 </div>
 </section>
 
@@ -232,7 +236,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:24px}
 <ul>
 <li><b>F</b>ace drooping — sudden head tilt / drop (spectacle MPU6050)</li>
 <li><b>A</b>rm weakness — one-sided arm drop (wrist MPU6050)</li>
-<li><b>S</b>peech difficulty — prompt check by guardian after alert</li>
+<li><b>S</b>peech difficulty — INMP441 mic speech test vs. personal baseline</li>
 <li><b>T</b>ime to call — instant SOS with GPS location</li>
 </ul>
 </div>
@@ -310,12 +314,12 @@ const CHR_UUID = "beb5483e-36e1-4688-b7f5-ea07361b26a8";
 const DEFAULT_LAT = 28.7041, DEFAULT_LNG = 77.1025;
 
 /* ---------------- TRANSLATIONS ---------------- */
-const KEYS = ["nav_dash","nav_how","nav_about","nav_acct","mode","hello","guest","connect","connected","demo_start","demo_stop","quick","sc1","sc3","sc2","sc4","prot","sos","m_hr","m_steps","m_buzz","m_specs","gps","gps_ref","map","lat","lng","ppg","log","st0","st1","st2","st3","st4","stw","how_t","hub","node","flow","about_t","contact","acct_t","create","login","role","patient","guardian","name","email","pass","linked","b_create","b_login","profile","logout","notlogged"];
+const KEYS = ["nav_dash","nav_how","nav_about","nav_acct","mode","hello","guest","connect","connected","demo_start","demo_stop","quick","sc1","sc3","sc2","sc4","prot","sos","m_hr","m_steps","m_buzz","m_specs","gps","gps_ref","map","lat","lng","ppg","log","st0","st1","st2","st3","st4","stw","how_t","hub","node","flow","about_t","contact","acct_t","create","login","role","patient","guardian","name","email","pass","linked","b_create","b_login","profile","logout","notlogged","st5","sc5"];
 const L = {
-en:["Dashboard","How It Works","About & Contact","Account","MODE","Hello","Guest","🔗 Connect Wristband","✅ Connected (tap to disconnect)","▶ Start Auto Demo","⏹ Stop Auto Demo","Quick-Test Scenarios","☀️ Daytime Active","🌙 Sleep Mode","💓 Cardiac Spike","🧠 Stroke / Fall","Protection Status","🚨 SOS","Heart Rate (BPM)","Steps Today","Wrist Buzzer","Spectacles Link","Live GPS Location","📍 Refresh GPS","Open Map ↗","Latitude","Longitude","Live Optical Pulse Waveform (PPG)","Real-Time Screening & Alert Log","Band Off Wrist","Daytime Dual-Guard Active","Abnormal Heart Rate — Cardiac Spike!","Nighttime Solo Sleep Guard","Sudden Collapse / Stroke Risk!","Waiting for data…","How It Works","Primary Wristband Hub","Smart Spectacle Node","Alert Flow","About the Project","Contact","Patient & Guardian Account","Create Account","Log In","Role","Patient","Guardian / Caregiver","Full Name","Email","Password","Linked Guardian/Patient ID or Phone","Create Account","Log In","Active Profile","Log Out","Not logged in"],
-hi:["डैशबोर्ड","यह कैसे काम करता है","परिचय और संपर्क","खाता","मोड","नमस्ते","अतिथि","🔗 रिस्टबैंड जोड़ें","✅ जुड़ा हुआ (हटाने हेतु टैप करें)","▶ ऑटो डेमो शुरू करें","⏹ ऑटो डेमो रोकें","त्वरित परीक्षण परिदृश्य","☀️ दिन में सक्रिय","🌙 स्लीप मोड","💓 हृदय गति उछाल","🧠 स्ट्रोक / गिरना","सुरक्षा स्थिति","🚨 SOS","हृदय गति (BPM)","आज के कदम","कलाई बजर","चश्मा लिंक","लाइव GPS स्थान","📍 GPS रीफ़्रेश करें","मानचित्र खोलें ↗","अक्षांश","देशांतर","लाइव ऑप्टिकल पल्स तरंग (PPG)","रीयल-टाइम जाँच और अलर्ट लॉग","बैंड कलाई पर नहीं","दिन का दोहरा सुरक्षा कवच सक्रिय","असामान्य हृदय गति — कार्डियक उछाल!","रात्रि एकल नींद सुरक्षा","अचानक गिरना / स्ट्रोक का खतरा!","डेटा की प्रतीक्षा…","यह कैसे काम करता है","मुख्य रिस्टबैंड हब","स्मार्ट चश्मा नोड","अलर्ट प्रवाह","परियोजना के बारे में","संपर्क","रोगी और अभिभावक खाता","खाता बनाएँ","लॉग इन","भूमिका","रोगी","अभिभावक / देखभालकर्ता","पूरा नाम","ईमेल","पासवर्ड","जुड़े अभिभावक/रोगी ID या फ़ोन","खाता बनाएँ","लॉग इन करें","सक्रिय प्रोफ़ाइल","लॉग आउट","लॉग इन नहीं"],
-pa:["ਡੈਸ਼ਬੋਰਡ","ਇਹ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ","ਜਾਣ-ਪਛਾਣ ਅਤੇ ਸੰਪਰਕ","ਖਾਤਾ","ਮੋਡ","ਸਤ ਸ੍ਰੀ ਅਕਾਲ","ਮਹਿਮਾਨ","🔗 ਰਿਸਟਬੈਂਡ ਜੋੜੋ","✅ ਜੁੜਿਆ (ਹਟਾਉਣ ਲਈ ਟੈਪ ਕਰੋ)","▶ ਆਟੋ ਡੈਮੋ ਸ਼ੁਰੂ","⏹ ਆਟੋ ਡੈਮੋ ਬੰਦ","ਤੁਰੰਤ ਟੈਸਟ ਸਥਿਤੀਆਂ","☀️ ਦਿਨ ਵੇਲੇ ਸਰਗਰਮ","🌙 ਨੀਂਦ ਮੋਡ","💓 ਦਿਲ ਦੀ ਧੜਕਣ ਵਾਧਾ","🧠 ਸਟ੍ਰੋਕ / ਡਿੱਗਣਾ","ਸੁਰੱਖਿਆ ਸਥਿਤੀ","🚨 SOS","ਦਿਲ ਦੀ ਧੜਕਣ (BPM)","ਅੱਜ ਦੇ ਕਦਮ","ਗੁੱਟ ਬਜ਼ਰ","ਐਨਕ ਲਿੰਕ","ਲਾਈਵ GPS ਟਿਕਾਣਾ","📍 GPS ਤਾਜ਼ਾ ਕਰੋ","ਨਕਸ਼ਾ ਖੋਲ੍ਹੋ ↗","ਅਕਸ਼ਾਂਸ਼","ਰੇਖਾਂਸ਼","ਲਾਈਵ ਆਪਟੀਕਲ ਪਲਸ ਤਰੰਗ (PPG)","ਰੀਅਲ-ਟਾਈਮ ਜਾਂਚ ਅਤੇ ਅਲਰਟ ਲੌਗ","ਬੈਂਡ ਗੁੱਟ ਤੋਂ ਬਾਹਰ","ਦਿਨ ਦੀ ਦੋਹਰੀ ਸੁਰੱਖਿਆ ਸਰਗਰਮ","ਅਸਧਾਰਨ ਧੜਕਣ — ਦਿਲ ਦਾ ਵਾਧਾ!","ਰਾਤ ਦੀ ਇਕੱਲੀ ਨੀਂਦ ਸੁਰੱਖਿਆ","ਅਚਾਨਕ ਡਿੱਗਣਾ / ਸਟ੍ਰੋਕ ਦਾ ਖ਼ਤਰਾ!","ਡੇਟਾ ਦੀ ਉਡੀਕ…","ਇਹ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ","ਮੁੱਖ ਰਿਸਟਬੈਂਡ ਹੱਬ","ਸਮਾਰਟ ਐਨਕ ਨੋਡ","ਅਲਰਟ ਪ੍ਰਵਾਹ","ਪ੍ਰੋਜੈਕਟ ਬਾਰੇ","ਸੰਪਰਕ","ਮਰੀਜ਼ ਅਤੇ ਸਰਪ੍ਰਸਤ ਖਾਤਾ","ਖਾਤਾ ਬਣਾਓ","ਲੌਗ ਇਨ","ਭੂਮਿਕਾ","ਮਰੀਜ਼","ਸਰਪ੍ਰਸਤ / ਦੇਖਭਾਲਕਰਤਾ","ਪੂਰਾ ਨਾਮ","ਈਮੇਲ","ਪਾਸਵਰਡ","ਜੁੜੇ ਸਰਪ੍ਰਸਤ/ਮਰੀਜ਼ ID ਜਾਂ ਫ਼ੋਨ","ਖਾਤਾ ਬਣਾਓ","ਲੌਗ ਇਨ ਕਰੋ","ਸਰਗਰਮ ਪ੍ਰੋਫਾਈਲ","ਲੌਗ ਆਊਟ","ਲੌਗ ਇਨ ਨਹੀਂ"],
-bn:["ড্যাশবোর্ড","কীভাবে কাজ করে","পরিচিতি ও যোগাযোগ","অ্যাকাউন্ট","মোড","নমস্কার","অতিথি","🔗 রিস্টব্যান্ড যুক্ত করুন","✅ যুক্ত (বিচ্ছিন্ন করতে ট্যাপ করুন)","▶ অটো ডেমো শুরু","⏹ অটো ডেমো বন্ধ","দ্রুত পরীক্ষার পরিস্থিতি","☀️ দিনের সক্রিয়","🌙 ঘুম মোড","💓 হৃদস্পন্দন বৃদ্ধি","🧠 স্ট্রোক / পড়ে যাওয়া","সুরক্ষা অবস্থা","🚨 SOS","হৃদস্পন্দন (BPM)","আজকের পদক্ষেপ","কব্জি বাজার","চশমা লিংক","লাইভ GPS অবস্থান","📍 GPS রিফ্রেশ","মানচিত্র খুলুন ↗","অক্ষাংশ","দ্রাঘিমাংশ","লাইভ অপটিক্যাল পালস তরঙ্গ (PPG)","রিয়েল-টাইম স্ক্রিনিং ও সতর্কতা লগ","ব্যান্ড কব্জিতে নেই","দিনের দ্বৈত সুরক্ষা সক্রিয়","অস্বাভাবিক হৃদস্পন্দন — কার্ডিয়াক বৃদ্ধি!","রাতের একক ঘুম সুরক্ষা","হঠাৎ পড়ে যাওয়া / স্ট্রোকের ঝুঁকি!","ডেটার অপেক্ষা…","কীভাবে কাজ করে","প্রধান রিস্টব্যান্ড হাব","স্মার্ট চশমা নোড","সতর্কতা প্রবাহ","প্রকল্প সম্পর্কে","যোগাযোগ","রোগী ও অভিভাবক অ্যাকাউন্ট","অ্যাকাউন্ট তৈরি","লগ ইন","ভূমিকা","রোগী","অভিভাবক / পরিচর্যাকারী","পূর্ণ নাম","ইমেল","পাসওয়ার্ড","সংযুক্ত অভিভাবক/রোগী ID বা ফোন","অ্যাকাউন্ট তৈরি করুন","লগ ইন করুন","সক্রিয় প্রোফাইল","লগ আউট","লগ ইন করা নেই"]
+en:["Dashboard","How It Works","About & Contact","Account","MODE","Hello","Guest","🔗 Connect Wristband","✅ Connected (tap to disconnect)","▶ Start Auto Demo","⏹ Stop Auto Demo","Quick-Test Scenarios","☀️ Daytime Active","🌙 Sleep Mode","💓 Cardiac Spike","🧠 Stroke / Fall","Protection Status","🚨 SOS","Heart Rate (BPM)","Steps Today","Wrist Buzzer","Spectacles Link","Live GPS Location","📍 Refresh GPS","Open Map ↗","Latitude","Longitude","Live Optical Pulse Waveform (PPG)","Real-Time Screening & Alert Log","Band Off Wrist","Daytime Dual-Guard Active","Abnormal Heart Rate — Cardiac Spike!","Nighttime Solo Sleep Guard","Sudden Collapse / Stroke Risk!","Waiting for data…","How It Works","Primary Wristband Hub","Smart Spectacle Node","Alert Flow","About the Project","Contact","Patient & Guardian Account","Create Account","Log In","Role","Patient","Guardian / Caregiver","Full Name","Email","Password","Linked Guardian/Patient ID or Phone","Create Account","Log In","Active Profile","Log Out","Not logged in","Slurred Speech — Stroke Warning!","🗣️ Slurred Speech"],
+hi:["डैशबोर्ड","यह कैसे काम करता है","परिचय और संपर्क","खाता","मोड","नमस्ते","अतिथि","🔗 रिस्टबैंड जोड़ें","✅ जुड़ा हुआ (हटाने हेतु टैप करें)","▶ ऑटो डेमो शुरू करें","⏹ ऑटो डेमो रोकें","त्वरित परीक्षण परिदृश्य","☀️ दिन में सक्रिय","🌙 स्लीप मोड","💓 हृदय गति उछाल","🧠 स्ट्रोक / गिरना","सुरक्षा स्थिति","🚨 SOS","हृदय गति (BPM)","आज के कदम","कलाई बजर","चश्मा लिंक","लाइव GPS स्थान","📍 GPS रीफ़्रेश करें","मानचित्र खोलें ↗","अक्षांश","देशांतर","लाइव ऑप्टिकल पल्स तरंग (PPG)","रीयल-टाइम जाँच और अलर्ट लॉग","बैंड कलाई पर नहीं","दिन का दोहरा सुरक्षा कवच सक्रिय","असामान्य हृदय गति — कार्डियक उछाल!","रात्रि एकल नींद सुरक्षा","अचानक गिरना / स्ट्रोक का खतरा!","डेटा की प्रतीक्षा…","यह कैसे काम करता है","मुख्य रिस्टबैंड हब","स्मार्ट चश्मा नोड","अलर्ट प्रवाह","परियोजना के बारे में","संपर्क","रोगी और अभिभावक खाता","खाता बनाएँ","लॉग इन","भूमिका","रोगी","अभिभावक / देखभालकर्ता","पूरा नाम","ईमेल","पासवर्ड","जुड़े अभिभावक/रोगी ID या फ़ोन","खाता बनाएँ","लॉग इन करें","सक्रिय प्रोफ़ाइल","लॉग आउट","लॉग इन नहीं","अस्पष्ट बोली — स्ट्रोक चेतावनी!","🗣️ अस्पष्ट बोली"],
+pa:["ਡੈਸ਼ਬੋਰਡ","ਇਹ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ","ਜਾਣ-ਪਛਾਣ ਅਤੇ ਸੰਪਰਕ","ਖਾਤਾ","ਮੋਡ","ਸਤ ਸ੍ਰੀ ਅਕਾਲ","ਮਹਿਮਾਨ","🔗 ਰਿਸਟਬੈਂਡ ਜੋੜੋ","✅ ਜੁੜਿਆ (ਹਟਾਉਣ ਲਈ ਟੈਪ ਕਰੋ)","▶ ਆਟੋ ਡੈਮੋ ਸ਼ੁਰੂ","⏹ ਆਟੋ ਡੈਮੋ ਬੰਦ","ਤੁਰੰਤ ਟੈਸਟ ਸਥਿਤੀਆਂ","☀️ ਦਿਨ ਵੇਲੇ ਸਰਗਰਮ","🌙 ਨੀਂਦ ਮੋਡ","💓 ਦਿਲ ਦੀ ਧੜਕਣ ਵਾਧਾ","🧠 ਸਟ੍ਰੋਕ / ਡਿੱਗਣਾ","ਸੁਰੱਖਿਆ ਸਥਿਤੀ","🚨 SOS","ਦਿਲ ਦੀ ਧੜਕਣ (BPM)","ਅੱਜ ਦੇ ਕਦਮ","ਗੁੱਟ ਬਜ਼ਰ","ਐਨਕ ਲਿੰਕ","ਲਾਈਵ GPS ਟਿਕਾਣਾ","📍 GPS ਤਾਜ਼ਾ ਕਰੋ","ਨਕਸ਼ਾ ਖੋਲ੍ਹੋ ↗","ਅਕਸ਼ਾਂਸ਼","ਰੇਖਾਂਸ਼","ਲਾਈਵ ਆਪਟੀਕਲ ਪਲਸ ਤਰੰਗ (PPG)","ਰੀਅਲ-ਟਾਈਮ ਜਾਂਚ ਅਤੇ ਅਲਰਟ ਲੌਗ","ਬੈਂਡ ਗੁੱਟ ਤੋਂ ਬਾਹਰ","ਦਿਨ ਦੀ ਦੋਹਰੀ ਸੁਰੱਖਿਆ ਸਰਗਰਮ","ਅਸਧਾਰਨ ਧੜਕਣ — ਦਿਲ ਦਾ ਵਾਧਾ!","ਰਾਤ ਦੀ ਇਕੱਲੀ ਨੀਂਦ ਸੁਰੱਖਿਆ","ਅਚਾਨਕ ਡਿੱਗਣਾ / ਸਟ੍ਰੋਕ ਦਾ ਖ਼ਤਰਾ!","ਡੇਟਾ ਦੀ ਉਡੀਕ…","ਇਹ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ","ਮੁੱਖ ਰਿਸਟਬੈਂਡ ਹੱਬ","ਸਮਾਰਟ ਐਨਕ ਨੋਡ","ਅਲਰਟ ਪ੍ਰਵਾਹ","ਪ੍ਰੋਜੈਕਟ ਬਾਰੇ","ਸੰਪਰਕ","ਮਰੀਜ਼ ਅਤੇ ਸਰਪ੍ਰਸਤ ਖਾਤਾ","ਖਾਤਾ ਬਣਾਓ","ਲੌਗ ਇਨ","ਭੂਮਿਕਾ","ਮਰੀਜ਼","ਸਰਪ੍ਰਸਤ / ਦੇਖਭਾਲਕਰਤਾ","ਪੂਰਾ ਨਾਮ","ਈਮੇਲ","ਪਾਸਵਰਡ","ਜੁੜੇ ਸਰਪ੍ਰਸਤ/ਮਰੀਜ਼ ID ਜਾਂ ਫ਼ੋਨ","ਖਾਤਾ ਬਣਾਓ","ਲੌਗ ਇਨ ਕਰੋ","ਸਰਗਰਮ ਪ੍ਰੋਫਾਈਲ","ਲੌਗ ਆਊਟ","ਲੌਗ ਇਨ ਨਹੀਂ","ਅਸਪਸ਼ਟ ਬੋਲੀ — ਸਟ੍ਰੋਕ ਚੇਤਾਵਨੀ!","🗣️ ਅਸਪਸ਼ਟ ਬੋਲੀ"],
+bn:["ড্যাশবোর্ড","কীভাবে কাজ করে","পরিচিতি ও যোগাযোগ","অ্যাকাউন্ট","মোড","নমস্কার","অতিথি","🔗 রিস্টব্যান্ড যুক্ত করুন","✅ যুক্ত (বিচ্ছিন্ন করতে ট্যাপ করুন)","▶ অটো ডেমো শুরু","⏹ অটো ডেমো বন্ধ","দ্রুত পরীক্ষার পরিস্থিতি","☀️ দিনের সক্রিয়","🌙 ঘুম মোড","💓 হৃদস্পন্দন বৃদ্ধি","🧠 স্ট্রোক / পড়ে যাওয়া","সুরক্ষা অবস্থা","🚨 SOS","হৃদস্পন্দন (BPM)","আজকের পদক্ষেপ","কব্জি বাজার","চশমা লিংক","লাইভ GPS অবস্থান","📍 GPS রিফ্রেশ","মানচিত্র খুলুন ↗","অক্ষাংশ","দ্রাঘিমাংশ","লাইভ অপটিক্যাল পালস তরঙ্গ (PPG)","রিয়েল-টাইম স্ক্রিনিং ও সতর্কতা লগ","ব্যান্ড কব্জিতে নেই","দিনের দ্বৈত সুরক্ষা সক্রিয়","অস্বাভাবিক হৃদস্পন্দন — কার্ডিয়াক বৃদ্ধি!","রাতের একক ঘুম সুরক্ষা","হঠাৎ পড়ে যাওয়া / স্ট্রোকের ঝুঁকি!","ডেটার অপেক্ষা…","কীভাবে কাজ করে","প্রধান রিস্টব্যান্ড হাব","স্মার্ট চশমা নোড","সতর্কতা প্রবাহ","প্রকল্প সম্পর্কে","যোগাযোগ","রোগী ও অভিভাবক অ্যাকাউন্ট","অ্যাকাউন্ট তৈরি","লগ ইন","ভূমিকা","রোগী","অভিভাবক / পরিচর্যাকারী","পূর্ণ নাম","ইমেল","পাসওয়ার্ড","সংযুক্ত অভিভাবক/রোগী ID বা ফোন","অ্যাকাউন্ট তৈরি করুন","লগ ইন করুন","সক্রিয় প্রোফাইল","লগ আউট","লগ ইন করা নেই","অস্পষ্ট কথা — স্ট্রোক সতর্কতা!","🗣️ অস্পষ্ট কথা"]
 };
 
 /* ---------------- HELPERS ---------------- */
@@ -371,9 +375,10 @@ function tickClock(){ $("clock").textContent = now(); }
 setInterval(tickClock, 1000); tickClock();
 
 /* ---------------- TELEMETRY ---------------- */
-const MODE_SHORT = ["OFF-WRIST","DAY GUARD","CARDIAC ALERT","NIGHT GUARD","STROKE ALERT"];
-function buzzerState(s){ return s === 2 || s === 4 ? "BUZZING!" : s === 3 ? "ARMED" : "READY"; }
-function specsState(s){ return s === 2 || s === 4 ? "ALARM" : s === 3 ? "BEDSIDE" : s === 1 ? "ACTIVE" : "SLEEP"; }
+const MODE_SHORT = ["OFF-WRIST","DAY GUARD","CARDIAC ALERT","NIGHT GUARD","STROKE ALERT","SPEECH ALERT"];
+const isCrit = s => s === 2 || s === 4 || s === 5;
+function buzzerState(s){ return isCrit(s) ? "BUZZING!" : s === 3 ? "ARMED" : "READY"; }
+function specsState(s){ return isCrit(s) ? "ALARM" : s === 3 ? "BEDSIDE" : s === 1 ? "ACTIVE" : "SLEEP"; }
 
 function renderTelemetry(){
 const s = S.status, card = $("statusCard");
@@ -386,10 +391,10 @@ $("modeBadge").textContent = t("mode")+": --";
 return;
 }
 $("statusText").textContent = t("st"+s);
-card.classList.add(s === 1 ? "st-green" : s === 3 ? "st-amber" : (s === 2 || s === 4) ? "st-red" : "st-grey");
+card.classList.add(s === 1 ? "st-green" : s === 3 ? "st-amber" : isCrit(s) ? "st-red" : "st-grey");
 const badge = $("modeBadge");
 badge.textContent = t("mode")+": "+MODE_SHORT[s];
-badge.style.color = s === 1 ? "var(--green)" : s === 3 ? "var(--amber)" : (s === 2 || s === 4) ? "var(--red)" : "var(--muted)";
+badge.style.color = s === 1 ? "var(--green)" : s === 3 ? "var(--amber)" : isCrit(s) ? "var(--red)" : "var(--muted)";
 
 $("mHR").textContent = S.bpm + " ❤";
 $("mHR").style.color = (S.bpm > 130 || (S.bpm > 0 && S.bpm < 45)) ? "var(--red)" : "var(--green)";
@@ -405,7 +410,7 @@ $("mSpecs").style.color = sp === "ALARM" ? "var(--red)" : sp === "BEDSIDE" ? "va
 function handlePayload(raw, src){
 const text = String(raw).replace(/\0/g, "").trim();
 const parts = text.split(",").map(x => parseInt(x.trim(), 10));
-if(parts.length < 3 || parts.some(isNaN) || parts[0] < 0 || parts[0] > 4){
+if(parts.length < 3 || parts.some(isNaN) || parts[0] < 0 || parts[0] > 5){
 log("⚠ Invalid payload from "+src+": \""+text+"\"", "warn");
 return;
 }
@@ -413,7 +418,7 @@ const prev = S.status;
 S.status = parts[0]; S.bpm = Math.max(0, parts[1]); S.steps = Math.max(0, parts[2]);
 renderTelemetry();
 if(prev !== S.status){
-const crit = S.status === 2 || S.status === 4;
+const crit = isCrit(S.status);
 const cls = crit ? "crit" : S.status === 3 ? "warn" : S.status === 1 ? "ok" : "";
 log((crit ? "🚨 CRITICAL — " : "ℹ ") + t("st"+S.status) + " | BPM " + S.bpm + " | Steps " + S.steps + " ["+src+"]", cls);
 if(crit){
@@ -698,4 +703,3 @@ refreshGPS();
 </script>
 </body>
 </html>
-Compose
